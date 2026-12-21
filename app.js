@@ -19,20 +19,6 @@ tabs.forEach((button,i)=>button.onclick=()=>{
   $('#info').textContent=plans[i][1];
 });
 tabs[0].click();
-const contact=$('#contact'), form=$('form');
-document.querySelectorAll('.consult').forEach(button=>button.onclick=()=>{
-  toggleMenu(false);
-  form.hidden=false;
-  form.nextElementSibling.hidden=true;
-  contact.showModal();
-});
-contact.onclose=()=>form.reset();
-form.onsubmit=e=>{
-  e.preventDefault();
-  form.hidden=true;
-  form.nextElementSibling.hidden=false;
-  contact.querySelector('.close').focus();
-};
 const breath=$('#breath'),orb=$('#orb');
 let timer;
 $('#play').onclick=()=>{
