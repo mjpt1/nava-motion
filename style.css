@@ -151,3 +151,81 @@ figure:nth-child(2) img{object-position:33% center}
 .quotes{gap:8px}blockquote{font-size:15px;min-height:190px}.quotes button{width:36px;height:36px}
 }
 @media(min-width:841px) and (max-height:670px){h1{margin-block:6px}.copy p{margin-bottom:14px}header{height:78px}}
+
+/* Botanical opening */
+html{--v:#7043a1;--ink:#291c3a}
+.intro{background:radial-gradient(ellipse at 72% 42%,#fffdfa,transparent 54%),radial-gradient(ellipse at 21% 85%,#d9c8f3,transparent 50%),linear-gradient(125deg,#e6e2fa,#f8f3ff 64%,#eee1fa)}
+.intro:before{display:none}.panorama{opacity:0;z-index:-1}
+.garden{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.portrait{position:absolute;left:28%;top:50%;translate:-50% -50%;width:min(42vw,64svh);aspect-ratio:1}
+.mother{width:100%;position:absolute;inset:0;filter:drop-shadow(0 22px 18px #57368029)}
+.orbit{position:absolute;inset:4%;background:linear-gradient(145deg,#fff8,#c6a8e962);border-radius:50%;box-shadow:0 0 90px #ccabe964}
+.orbit:after,.orbit:before{content:"";position:absolute;inset:-5% -3%;border-radius:48% 52%;border:1px solid #fff;transform:rotate(28deg)}
+.orbit:after{inset:-7% 3%;transform:rotate(64deg);border-color:#a37dca59}
+.shine{position:absolute;width:9%;height:9%;left:8%;top:12%;color:#9c72cb}
+.shine.second{width:4%;left:16%;top:6%;color:white}
+.bloom{position:absolute;width:23vw;aspect-ratio:1;filter:blur(3px);opacity:.78}
+.bloom div{position:absolute;left:39%;width:22%;height:52%;transform-origin:50% 96%;transform:rotate(var(--spin));background:linear-gradient(100deg,#fff2ff,#c6a6ea 40%,#ae8bd5 55%,#fceaff);box-shadow:inset 0 -25px 30px #6f2e9c66,0 8px 20px #815ad34d;border-radius:55% 40% 60% 60%}
+.bloom:after{content:"";position:absolute;inset:40%;border-radius:50%;background:radial-gradient(circle at 25% 25%,#ffefc8,#d78a28)}
+.near{left:-11%;bottom:-12%}.far{right:-9%;top:12%;width:14vw;filter:blur(6px);opacity:.45}.side{width:7vw;right:1%;bottom:-3%;filter:blur(2px)}
+h1 span{display:block;overflow:hidden;color:var(--ink);padding-bottom:.12em;margin-bottom:-.12em}
+h1 strong{display:inline-block;font-weight:920}
+h1 em{color:var(--v)}
+h1 em:after{border-color:#c09be7}
+header .outline{background:#ffffff7a}
+nav a{position:relative}
+nav a:after{content:"";position:absolute;inset:auto 0 -4px;height:2px;background:currentColor;transform:scaleX(0);transition:.35s}
+nav a:hover:after{transform:scaleX(1)}
+.logo:hover svg{transform:rotate(-12deg)}.logo svg{transition:.5s}
+.chapters{gap:clamp(12px,2vw,36px)}
+.skip{background:#ffffffb8}
+.figureNum{font-weight:850;font-size:clamp(68px,10vw,158px);opacity:.32;line-height:1;position:absolute;bottom:105%;color:#e8d6ff}
+figure:nth-child(2):after{background:linear-gradient(90deg,#30046421 20%,#260b59eb)}
+.flight{display:none}
+@media(prefers-reduced-motion:no-preference) and (min-height:580px){
+.flight{position:absolute;left:0;top:0;display:block;width:clamp(66px,8vw,135px);aspect-ratio:1.5;pointer-events:none;z-index:4;filter:drop-shadow(0 8px 6px #3f126547)}
+.butterfly{position:absolute;inset:0;perspective:360px;transform-style:preserve-3d;animation:hoverfly 4s ease-in-out infinite;transition:translate .75s ease-out}
+.wing{position:absolute;inset:0 0 0 50%;transform-origin:left center;animation:flap 1.25s ease-in-out infinite;--mirror:1}
+.wing:nth-child(2){--mirror:-1}
+.wing svg{width:100%;height:100%;stroke:#7848a8;stroke-width:1;fill:url(#luster)}
+.body{position:absolute;inset:38% 47.5% 19%;border-radius:50%;background:linear-gradient(90deg,#44265e,#b6809e,#492c63)}
+.body:before,.body:after{content:"";position:absolute;bottom:92%;left:50%;width:160%;height:50%;border-left:1px solid #44265e;border-radius:70%;transform:rotate(25deg)}
+.body:after{transform:scaleX(-1) rotate(25deg);left:-110%}
+@keyframes flap{0%,100%{transform:scaleX(var(--mirror)) rotateY(18deg)}44%{transform:scaleX(var(--mirror)) rotateY(65deg)}}
+@keyframes hoverfly{50%{transform:translateY(-13px) rotate(-9deg)}}
+@keyframes lineUp{from{transform:translateY(125%)}}
+h1 strong{animation:lineUp 1s cubic-bezier(.17,.8,.24,1) backwards}
+h1 span+span strong{animation-delay:.12s}
+@keyframes appear{from{opacity:0;translate:0 32px}}
+.mother,.copy p,.copy .actions,section.arrived>div,section.arrived h2{animation:appear .9s cubic-bezier(.2,.8,.2,1) backwards}
+.copy p,section.arrived>div:nth-child(2){animation-delay:.14s}.copy .actions{animation-delay:.24s}
+}
+@media(max-width:840px){
+.portrait{left:50%;top:68svh;width:min(85vw,43svh)}
+.near{width:43vw;left:-24%;bottom:6%}.far{width:28vw;top:31%;right:-20%}.side{width:16vw;bottom:12%;right:-6%}
+.chapters{gap:3px}
+.figureNum{display:none}
+figure:nth-child(2):after{background:linear-gradient(transparent 25%,#230c4be6)}
+.flight{width:15vw}
+.copy p{max-width:360px}
+}
+@media(max-width:840px) and (max-height:740px){.portrait{top:70svh;width:39svh}}
+@media(max-height:579px),(prefers-reduced-motion:reduce){.portrait{top:297px;width:min(42vw,410px)}.garden{height:610px}}
+@media(max-width:840px) and (max-height:579px),(max-width:840px) and (prefers-reduced-motion:reduce){.garden{height:675px}.portrait{top:500px;width:min(86vw,305px)}}
+.curriculum,.leadBand{position:relative;isolation:isolate;overflow:clip;background:radial-gradient(ellipse at 85% 115%,#885caf 0%,transparent 51%),radial-gradient(ellipse at 15% 0%,#61368a,transparent 55%),#241634}
+.curriculum:before,.leadBand:before{content:"";position:absolute;inset:-25%;pointer-events:none;background:radial-gradient(circle at 74% 30%,#f7ceff24,transparent 6%),radial-gradient(circle at 80% 50%,#f7ceff29,transparent 3%),radial-gradient(circle at 11% 42%,#f7ceff30,transparent 12%);z-index:-1;transform:translateY(var(--depth,0px))}
+.curriculum:after,.leadBand:after{content:"";position:absolute;width:34vw;aspect-ratio:1;right:-13vw;bottom:-24vw;border:1px solid #fff3;border-radius:50%;box-shadow:0 0 0 36px #fff1,0 0 0 85px #fff1;z-index:-1}
+#lessons>div:first-child{color:white}
+#lessons small{color:#ecd5ff}
+#lessons>div:first-child p{color:#eee6f9}
+#lessons .primary{background:#f7edff;color:#4d2869;margin-top:28px}
+#modules details{background:#fdfaff}
+#modules details[open]{box-shadow:0 12px 45px #19043155}
+#course .screen,.mediaRow .screen{transition:transform .5s}
+@media(hover:hover){.screen:hover{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:no-preference){
+#modules details[open]>div{animation:appear .45s ease-out backwards}
+#modules details[open]>div:nth-child(2){animation-delay:.05s}
+#modules details[open]>div:nth-child(n+3){animation-delay:.1s}
+}
+@media(max-width:840px){.curriculum:after,.leadBand:after{width:75vw;bottom:-60vw}}

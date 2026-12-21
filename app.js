@@ -40,6 +40,16 @@ groups.forEach(([title,lessons,times],i)=>{
 });
 const clamp=x=>Math.max(0,Math.min(x,1));
 function ease(x){x=clamp(x);return x*x*(3-2*x)}
+// The butterfly follows a separate path on narrow displays.
+function fly(p){
+  const mobile=innerWidth<=840;
+  const route=mobile?[[88,56,-28],[84,19,34],[14,16,-29],[82,14,26]]:[[46,29,31],[55,23,-32],[55,76,22],[58,22,-24]];
+  const segment=Math.min(2,Math.floor(p*3.35));
+  const f=ease((p*3.35-segment-.1)/.79);
+  const arc=Math.sin(Math.PI*f);
+  const at=i=>route[segment][i]*(1-f)+route[segment+1][i]*f;
+  $('.flight').style.transform='translate3d('+at(0)+'vw,'+(at(1)-arc*(mobile?6:13))+'svh,0) translate(-50%,-50%) rotate('+(at(2)+arc*18)+'deg) scale('+(1+.18*arc)+')';
+}
 const intro=$('.intro'),film=$('.film'), chapters=[...document.querySelectorAll('[data-ch]')];
 const scenes=[...film.querySelectorAll('figure')];
 let frame=0,span=0,y=scrollY;
@@ -49,6 +59,13 @@ function render(){
   y+=(scrollY-y)*.21;
   if(Math.abs(scrollY-y)>.3)update();else y=scrollY;
   const p=clamp(y/span),out=ease(p/.16);
+  const reveal=ease((p-.035)/.15);
+  $('.panorama').style.opacity=reveal;
+  $('.garden').style.opacity=1-reveal;
+  $('.portrait').style.transform='translateY('+(-out*14)+'%) scale('+(1+out*.18)+')';
+  $('.near').style.transform='translateY('+(-out*45)+'%) rotate('+out*32+'deg)';
+  $('.far').style.transform='translateY('+(out*80)+'%) rotate('+(-out*42)+'deg)';
+  fly(p);
   $('.panorama').style.transform='scale('+(1+.15*ease(p/.42))+')';
   $('main').style.transform='translateY('+(-110*out)+'px)';
   $('main').style.opacity=1-out;
@@ -72,6 +89,7 @@ function measure(){
   span=Math.max(0,$('.journey').offsetHeight-intro.offsetHeight);
   y=scrollY;
   if(!span){
+    for(const el of document.querySelectorAll('.garden,.portrait,.bloom,.flight'))el.removeAttribute('style');
     [intro,film,$('header'),$('main'),$('.panorama'),...film.querySelectorAll('figure,img,figcaption')].forEach(e=>{e.removeAttribute('style');e.inert=false});
     intro.classList.remove('dark');
   }
@@ -149,3 +167,36 @@ function changeQuote(delta){
 $('.quotes button').onclick=()=>changeQuote(-1);
 $('.quotes button:last-child').onclick=()=>changeQuote(1);
 changeQuote(0);
+
+// Petals are independent of the portrait and move at different depths.
+for(const flower of document.querySelectorAll('.bloom')){
+  for(let i=0;i<10;i++){
+    const petal=document.createElement('div');
+    petal.style.setProperty('--spin',i*36+'deg');
+    flower.append(petal);
+  }
+}
+for(const wing of document.querySelectorAll('.wing')){
+  wing.innerHTML='<svg viewBox="0 0 80 100"><path d="M3 58C14 28 52 2 73 4Q84 41 49 58C76 93 29 112 4 68Z"/><path d="M5 60Q38 28 69 10M6 59Q46 44 74 25M7 62L49 58M7 64Q40 68 49 86M7 64Q25 75 31 93" fill="none" stroke="#fff" opacity=".7"/><g fill="ivory" stroke="none"><circle cx="65" cy="16" r="4"/><circle cx="68" cy="28" r="2.5"/><circle cx="61" cy="41" r="3"/><circle cx="44" cy="81" r="4"/><circle cx="34" cy="86" r="2"/></g></svg>';
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+intro.addEventListener('pointermove',e=>{
+  if(reduced.matches||e.pointerType!=='mouse')return;
+  $('.butterfly').style.translate=((e.clientX/innerWidth-.5)*28)+'px '+((e.clientY/innerHeight-.5)*22)+'px';
+});
+const entrance=new IntersectionObserver(items=>{
+  for(const item of items)if(item.isIntersecting){
+    item.target.classList.add('arrived');
+    entrance.unobserve(item.target);
+  }
+},{rootMargin:'0px 0px -4% 0px'});
+document.querySelectorAll('section.wrap').forEach(section=>entrance.observe(section));
+const bands=document.querySelectorAll('.curriculum,.leadBand');
+function drift(){
+  if(reduced.matches)return;
+  for(const band of bands){
+    const rect=band.getBoundingClientRect();
+    if(rect.bottom>0&&rect.top<innerHeight)band.style.setProperty('--depth',(rect.top*.18)+'px');
+  }
+}
+addEventListener('scroll',drift,{passive:true});
