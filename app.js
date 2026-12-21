@@ -65,7 +65,7 @@ function render(){
   const {left,top,w,h,W,H,span,start,duration,step}=geometry;
   $('.meter').style.transform='scaleX('+clamp(y/(document.documentElement.scrollHeight-innerHeight))+')';
   if(span>0){
-    const p=clamp(y/span), zoom=ease(p/.71), fade=1-ease(p/.34);
+    const progress=clamp(y/span), p=clamp(progress*3.2), zoom=ease(p/.71), fade=1-ease(p/.34);
     layer($('.copy'),'translate3d(0,'+(-p*H*.9)+'px,0)',fade);
     layer($('header'),'translateY('+(-p*450)+'px)',fade);
     $('header').inert=$('.copy').inert=p>.32;
@@ -82,8 +82,17 @@ function render(){
     photo.style.borderRadius=[52,48,31,32,55,55,27,36].map(n=>n*(1-zoom)+'%').join(' ').replace(/^(\S+ \S+ \S+ \S+) /,'$1 / ');
     photo.style.setProperty('--veil',ease((p-.28)/.52));
     layer($('.photo img'),'scale('+(1+.19*p)+') translateY('+clamp((y-span)/H)*6+'%)');
-    $('.verse').style.opacity=ease((p-.54)/.23);
-    [...$('.verse').children].forEach((el,i)=>layer(el,'translateY('+(1-ease((p-.53-i*.1)/.32))*125+'px)',ease((p-.53-i*.1)/.28)));
+    const film=$('.film');
+    film.style.opacity=ease((progress-.18)/.105);
+    film.querySelectorAll('figure').forEach((scene,i)=>{
+      const offset=progress-[.27,.53,.83][i];
+      const opacity=i===0?1:ease((offset+.09)/.105);
+      scene.style.opacity=opacity;
+      const phase=clamp((offset+.09)/.38);
+      if(i)layer(scene.querySelector('img'),'scale('+(1.09-.08*phase)+')');
+      layer(scene.querySelector('figcaption'),'translateY('+(30-75*phase)+'px)',ease((offset+.035)/.09)*(i===2?1:1-ease((offset-.12)/.08)));
+    });
+    $('.reel span').style.transform='scaleX('+clamp((progress-.2)/.8)+')';
     const pos=2*clamp((y-start)/duration);
     const enter=ease((y-start+H)/H);
     layer($('.grid'),'translate3d('+pos*step+'px,'+(1-enter)*120+'px,0)');
@@ -106,3 +115,42 @@ addEventListener('resize',measure);
 reduce.addEventListener('change',()=>location.reload());
 document.fonts.ready.then(measure);
 measure();
+
+const requestForm=$('#request');
+requestForm.onsubmit=event=>{
+  event.preventDefault();
+  const first=requestForm.querySelector('input').value.trim();
+  const topic=requestForm.querySelector('select').value;
+  const message='سلام، '+(first?first+' هستم. ':'')+'برای '+topic+' راهنمایی می‌خواهم. لطفاً در واتساپ با من در تماس باشید.';
+  location.assign('https://wa.me/989197478690?text='+encodeURIComponent(message));
+};
+const players=[...document.querySelectorAll('audio,video')];
+players.forEach(player=>{
+  player.addEventListener('play',()=>players.forEach(other=>{if(other!==player)other.pause()}));
+  function unavailable(){
+    if(player.parentElement.querySelector('.fallback'))return;
+    const link=document.createElement('a');
+    link.className='fallback';
+    link.href='https://moshaver-mamaei.com/landing-varzesh/';
+    link.textContent='پخش از سایت اصلی ↗';
+    player.after(link);
+  }
+  player.addEventListener('error',unavailable);
+  if(player.error)unavailable();
+});
+
+document.querySelectorAll('video').forEach((video,index)=>{
+  const cover=document.createElement('button');
+  cover.className='cover';
+  cover.style.backgroundImage='linear-gradient(0deg,#1b082ee0,transparent 70%),url('+['hero','labor','embrace'][index]+'.webp)';
+  cover.setAttribute('aria-label','پخش '+video.getAttribute('aria-label'));
+  cover.innerHTML='<b><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4L19 12L6 20Z"/></svg></b>'+['معرفی دوره  ·  ۲:۱۸','تجربه اول  ·  ۳:۳۹','تجربه دوم  ·  ۲:۵۳'][index];
+  video.before(cover);
+  video.hidden=true;
+  cover.onclick=()=>{
+    cover.remove();
+    video.hidden=false;
+    video.focus();
+    video.play().catch(()=>{ /* Native controls remain available. */ });
+  };
+});
