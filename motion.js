@@ -1,14 +1,26 @@
-// A shallow, articulated relief. Coordinates and pivots are in portrait space.
+// Portrait-space joint masks. Keep each background, face and torso locked.
 const setPose=(()=>{
   const box=document.querySelector('.portrait');
-  const pictures=[box.querySelector('img'),...document.querySelectorAll('figure:not(:first-child) img')];
-  const still=pictures[0], initial=still.src;
-  const sources=pictures.map(img=>img.src);
+  const pictures=Array.from(document.querySelectorAll('.film > figure > img'));
+  const still=box.querySelector('.mother');
+  // Keep the opening artwork immutable, even during slow downloads.
+  const frames=[still,...pictures.slice(1).map(img=>{
+    const copy=img.cloneNode();
+    copy.className='mother';
+    copy.alt='';
+    copy.hidden=true;
+    box.append(copy);
+    return copy;
+  })];
+  function showFrame(index){
+    frames.forEach((img,i)=>{img.hidden=i!==index});
+  }
+
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
   let phase=0,progress=0,visible=false,ready=false,raf=0,previous=-100;
   const active=matchMedia('(prefers-reduced-motion:no-preference) and (min-height:580px)');
-  const fallback=()=>{ready=false;canvas.remove();still.style.opacity='';still.src=sources[active.matches?phase:0]};
+  const fallback=()=>{ready=false;canvas.remove();showFrame(active.matches?phase:0)};
   let draw;
   function updateFrame(ms){
     raf=0;
@@ -23,8 +35,8 @@ const setPose=(()=>{
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()}).observe(box);
   active.addEventListener('change',()=>{
     canvas.hidden=!active.matches;
-    still.style.opacity=active.matches&&ready?'0':'';
-    if(!active.matches)still.src=initial;
+    if(!active.matches)phase=0;
+    showFrame(active.matches&&ready?-1:phase);
     resume();
   });
   document.addEventListener('visibilitychange',resume);
@@ -49,50 +61,41 @@ const setPose=(()=>{
       layout(location=0) in vec2 pos;
       out vec2 uv;
       uniform vec3 clock;
-      float weight(vec2 c,vec2 r,float core){
-        return 1.-smoothstep(core,1.,length((pos-c)/r));
-      }
       mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
-      vec3 joint(vec3 v,vec3 pivot,vec3 angles,float w){
-        vec3 q=v-pivot;
-        q.yz=rot(angles.x)*q.yz;
-        q.xz=rot(angles.y)*q.xz;
-        q.xy=rot(angles.z)*q.xy;
-        return mix(v,q+pivot,w);
-      }
       void main(){
         uv=pos;
-        float time=clock.x, phase=clock.y, progress=clock.z;
-        float breath=sin(time*1.54+progress*13.);
-        float wave=sin(time*1.93+progress*9.);
-        float chest=weight(vec2(.50,.43),vec2(.285,.38),.36);
-        float head=weight(vec2(.55,.17),vec2(.235,.24),.68);
-        float belly=weight(vec2(.49,.55),vec2(.20,.18),.15);
-        vec3 v=vec3(pos,.08*chest+.07*head+.13*belly);
+        float time=clock.x, phase=clock.y;
+        vec3 v=vec3(pos,0.);
         if(phase<.5){
-          float reach=weight(vec2(.52,.14),vec2(.44,.42),.64);
-          v=joint(v,vec3(.47,.63,.05),vec3(.044*breath,.052*wave,.080*breath),reach);
-          v=joint(v,vec3(.41,.24,.06),vec3(.035*wave,0.,.055*wave),weight(vec2(.59,.04),vec2(.31,.19),.58));
-          v.y-=.008*chest*breath;
+          // The dividing line follows the transparent gap above the bun.
+          float boundary=.15+.88*max(.56-pos.x,0.)-.062*smoothstep(.50,.65,pos.x)
+                        +.055*smoothstep(.76,.83,pos.x);
+          float arm=(1.-smoothstep(boundary-.026,boundary,pos.y))
+                    *(1.-smoothstep(.12,.27,pos.y))*smoothstep(.31,.365,pos.x);
+          vec2 shoulder=vec2(.414,.256);
+          vec2 raised=shoulder+rot(.019*sin(time*1.28))*(pos-shoulder);
+          v.xy=mix(pos,raised,arm);
         }else if(phase<1.5){
-          float body=weight(vec2(.51,.25),vec2(.31,.58),.52);
-          v=joint(v,vec3(.50,.65,.09),vec3(.052*breath,.04*wave,.043*wave),body);
-          v=joint(v,vec3(.54,.275,.11),vec3(.069*breath,0.,.044*breath),head);
-          v.y-=.012*breath*chest;
-          v.z+=.019*belly*breath;
-          float palm=weight(vec2(.52,.51),vec2(.135,.078),.48);
-          v.x+=palm*.009*wave;
-          v.y+=palm*.008*breath;
+          // A small stroke of the upper hand. No movement of the abdomen or ball.
+          vec2 bounds=abs(rot(.13)*(pos-vec2(.529,.504)));
+          float hand=(1.-smoothstep(.077,.116,bounds.x))*
+                     (1.-smoothstep(.037,.067,bounds.y));
+          v.xy+=vec2(.004*sin(time*1.31),.0015*cos(time*1.31))*hand;
         }else{
-          float cradle=weight(vec2(.494,.504),vec2(.324,.22),.64);
-          v.z+=.12*cradle;
-          v=joint(v,vec3(.49,.71,.12),vec3(.04*wave,.065*wave,.105*wave),cradle);
-          v.y-=.013*cradle*breath;
-          v=joint(v,vec3(.50,.34,.09),vec3(.07*breath,.06*wave,.07*wave),head);
-          v=joint(v,vec3(.47,.69,.08),vec3(.018*breath,0.,.038*wave),chest);
+          // Keep the illustration in its original plane. Only the bundle and
+          // supporting hands move together; feather the motion into the sleeves.
+          vec2 local=rot(.32)*(pos-vec2(.519,.511));
+          vec2 edge=abs(local)-vec2(.132,.046);
+          float d=length(max(edge,vec2(0.)));
+          float cradle=(1.-smoothstep(.066,.129,d))
+            *smoothstep(.267,.354,pos.x)*(1.-smoothstep(.682,.735,pos.x))
+            *smoothstep(.329,.398,pos.y)*(1.-smoothstep(.616,.678,pos.y));
+          float rock=sin(time*1.32);
+          vec2 pivot=vec2(.52,.575);
+          vec2 arms=pivot+rot(.017*rock)*(pos-pivot);
+          arms+=vec2(.003*rock,-.0025*cos(time*1.32));
+          v=vec3(mix(pos,arms,cradle),0.);
         }
-        v.xz=rot(.022*sin(time*.84)+.026*sin(progress*17.))*vec2(v.x-.5,v.z);
-        v.x+=.5;
         vec2 xy=(v.xy-.5)*vec2(2.,-2.);
         gl_Position=vec4(xy*.947,-v.z,1.-.12*v.z);
       }`);
@@ -113,7 +116,7 @@ const setPose=(()=>{
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     const clock=gl.getUniformLocation(program,'clock');
-    const vertices=[],indices=[],n=88;
+    const vertices=[],indices=[],n=144;
     for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
       vertices.push(i/n,j/n);
       const k=j*(n+1)+i;
@@ -143,7 +146,8 @@ const setPose=(()=>{
     draw(performance.now()/1000,phase,progress);
     box.append(canvas);
     ready=true;
-    still.style.opacity='0';
+    canvas.hidden=!active.matches;
+    showFrame(active.matches?-1:0);
     resume();
   }
   start().catch(error=>{console.warn(error);fallback()});
@@ -151,6 +155,11 @@ const setPose=(()=>{
     progress=p;
     if(index===phase)return;
     phase=index;
-    if(!ready)still.src=sources[index];else previous=-100;
+    if(!ready)showFrame(index);
+    else{
+      previous=performance.now();
+      draw(previous/1000,index,p);
+      resume();
+    }
   };
 })();

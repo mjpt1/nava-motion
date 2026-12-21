@@ -308,3 +308,4 @@ figure:nth-child(2):after{background:linear-gradient(transparent 25%,#230c4be6)}
 @media(max-width:840px) and (min-height:580px){
  .intro:not(.dark) .movieControls{top:48%;bottom:auto;left:15%;translate:-50% -50%}
 }
+.portrait .mother[hidden]{display:none}

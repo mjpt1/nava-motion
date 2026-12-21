@@ -155,9 +155,11 @@ function render(now){
   const burst=transition(p);
   const zoom=ease(p/.27),mobile=viewportW<=840;
   const endSize=mobile?Math.min(viewportW*1.04,viewportH*.59):Math.min(viewportW*.54,viewportH*.86);
-  const scale=1+(endSize/portraitSize-1)*zoom+.19*burst+.055*ease((p-.78)/.20);
+  const closeUp=ease((p-.69)/.16);
+  const scale=1+(endSize/portraitSize-1)*zoom+.19*burst+
+    closeUp*(endSize/portraitSize)*(mobile?.31:.42);
   const x=(mobile?0:viewportW*.035*zoom)+burst*viewportW*(p<.59?-.05:.05);
-  const lift=mobile?viewportH*(.68-.36)*zoom:viewportH*.025*zoom;
+  const lift=mobile?viewportH*(.32*zoom-.029*closeUp):viewportH*(.025*zoom-.065*closeUp);
   portrait.style.transform='translate3d('+x+'px,'+(-lift)+'px,0) scale('+scale+')';
   orbit.style.transform='scale('+(1+3.4*ease(p/.29))+')';
   orbit.style.opacity=1-ease((p-.17)/.23);
