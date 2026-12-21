@@ -155,7 +155,7 @@ figure:nth-child(2) img{object-position:33% center}
 /* Botanical opening */
 html{--v:#7043a1;--ink:#291c3a}
 .intro{background:radial-gradient(ellipse at 72% 42%,#fffdfa,transparent 54%),radial-gradient(ellipse at 21% 85%,#d9c8f3,transparent 50%),linear-gradient(125deg,#e6e2fa,#f8f3ff 64%,#eee1fa)}
-.intro:before{display:none}.panorama{opacity:0;z-index:-1}
+.intro:before{display:none}
 .garden{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 .portrait{position:absolute;left:28%;top:50%;translate:-50% -50%;width:min(42vw,64svh);aspect-ratio:1}
 .mother{width:100%;position:absolute;inset:0;filter:drop-shadow(0 22px 18px #57368029)}
@@ -229,3 +229,21 @@ figure:nth-child(2):after{background:linear-gradient(transparent 25%,#230c4be6)}
 #modules details[open]>div:nth-child(n+3){animation-delay:.1s}
 }
 @media(max-width:840px){.curriculum:after,.leadBand:after{width:75vw;bottom:-60vw}}
+
+/* The same illustration remains in the frame throughout the opening zoom. */
+@media(prefers-reduced-motion:no-preference) and (min-height:580px){
+  .journey{height:490svh}
+  .film figure:first-child{background:none}
+  .portrait,.orbit,.flight{will-change:transform}
+  .portrait .mother{animation:none}
+  .portrait .orbit{background:radial-gradient(circle at 30% 38%,#fff9,#d4bcf688 55%,#b59ae188)}
+  figure:first-child:after{background:linear-gradient(90deg,transparent 26%,#28154320 45%,#281444ef 85%)}
+  .flight{width:clamp(64px,7vw,114px)}
+  .wing{animation-duration:.72s}
+}
+@media(prefers-reduced-motion:no-preference) and (min-height:580px) and (max-width:840px){
+  .flight{width:14vw}
+  .portrait{top:68svh}
+  figure:first-child:after{background:linear-gradient(transparent 26%,#27103822 42%,#30184cf5 78%)}
+}
+.outside .butterfly,.outside .wing{animation-play-state:paused}

@@ -40,62 +40,122 @@ groups.forEach(([title,lessons,times],i)=>{
 });
 const clamp=x=>Math.max(0,Math.min(x,1));
 function ease(x){x=clamp(x);return x*x*(3-2*x)}
-// The butterfly follows a separate path on narrow displays.
-function fly(p){
-  const mobile=innerWidth<=840;
-  const route=mobile?[[88,56,-28],[84,19,34],[14,16,-29],[82,14,26]]:[[46,29,31],[55,23,-32],[55,76,22],[58,22,-24]];
-  const segment=Math.min(2,Math.floor(p*3.35));
-  const f=ease((p*3.35-segment-.1)/.79);
-  const arc=Math.sin(Math.PI*f);
-  const at=i=>route[segment][i]*(1-f)+route[segment+1][i]*f;
-  $('.flight').style.transform='translate3d('+at(0)+'vw,'+(at(1)-arc*(mobile?6:13))+'svh,0) translate(-50%,-50%) rotate('+(at(2)+arc*18)+'deg) scale('+(1+.18*arc)+')';
+// Keyframes in viewport percentages. Hermite tangents keep turns continuous.
+const widePath=[[46,29],[53,46],[48,74],[32,81],[14,66],[10,32],[25,8],[43,8],[53,24],[56,56],[48,77],[24,80],[11,59],[10,28],[17,8],[45,7],[55,16],[56,50],[54,74]];
+const narrowPath=[[88,56],[84,69],[66,78],[28,76],[10,55],[15,28],[39,9],[83,13],[87,43],[76,53],[33,55],[12,45],[12,25],[36,10],[83,14],[89,36],[82,51]];
+const flyer=$('.flight');
+let heading=130,bank=0,previousP=0,lastTime=0,viewportW,viewportH,portraitSize;
+function point(path,p){
+  const t=clamp(p)*(path.length-1), i=Math.min(path.length-2,Math.floor(t)), u=t-i;
+  return [0,1].map(axis=>{
+    const at=k=>path[Math.max(0,Math.min(path.length-1,k))][axis];
+    const a=at(i), b=at(i+1), m=(b-at(i-1))/2, n=(at(i+2)-a)/2;
+    return (a+(b-a)*u*u*(3-2*u)+u*(1-u)*((1-u)*m-u*n))*(axis?viewportH:viewportW)/100;
+  });
+}
+// Resample by distance, so a longer bend does not suddenly accelerate.
+let distances=[],route,direction=1;
+function measureRoute(){
+  route=viewportW<=840?narrowPath:widePath;
+  const steps=384;
+  distances=[0];
+  let prev=point(route,0);
+  for(let i=1;i<=steps;i++){
+    const next=point(route,i/steps);
+    distances.push(distances[i-1]+Math.hypot(next[0]-prev[0],next[1]-prev[1]));
+    prev=next;
+  }
+}
+function distanceAt(p){
+  let lo=0,hi=distances.length-1;
+  const goal=p*distances[hi];
+  while(hi-lo>1){
+    const mid=(lo+hi)>>1;
+    if(distances[mid]<goal)lo=mid;else hi=mid;
+  }
+  return (lo+(goal-distances[lo])/(distances[hi]-distances[lo]))/(distances.length-1);
+}
+
+function fly(p,dt){
+  const path=route;
+  p=distanceAt(p);
+  const [x,y]=point(path,p);
+  const [x0,y0]=point(path,p-.001),[x1,y1]=point(path,p+.001);
+  const delta=p-previousP;
+  if(Math.abs(delta)>.000001)direction=Math.sign(delta);
+  previousP=p;
+  const target=Math.atan2((y1-y0)*direction,(x1-x0)*direction)*180/Math.PI+90;
+  const turn=((target-heading)%360+540)%360-180;
+  heading+=turn*(1-Math.exp(-dt*12));
+  bank+=(Math.max(-38,Math.min(38,turn*.55))-bank)*(1-Math.exp(-dt*7));
+  const size=.92+.15*Math.sin(p*5*Math.PI)+.14*clamp(Math.abs(delta)/dt*3);
+  flyer.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) perspective(420px) rotateZ('+heading+'deg) rotateY('+bank+'deg) scale('+size+')';
+  if(Math.abs(turn)>.15||Math.abs(bank)>.15)update();
 }
 const intro=$('.intro'),film=$('.film'), chapters=[...document.querySelectorAll('[data-ch]')];
 const scenes=[...film.querySelectorAll('figure')];
 let frame=0,span=0,y=scrollY;
-function render(){
+const portrait=$('.portrait'),orbit=$('.orbit'),nearBloom=$('.near'),farBloom=$('.far');
+const mainCopy=$('main'),topBar=$('header');
+const captions=scenes.map(el=>el.querySelector('figcaption'));
+const photos=scenes.map(el=>el.querySelector('img'));
+let lastScene=-1;
+function render(now){
   frame=0;
   if(!span)return;
-  y+=(scrollY-y)*.21;
-  if(Math.abs(scrollY-y)>.3)update();else y=scrollY;
-  const p=clamp(y/span),out=ease(p/.16);
-  const reveal=ease((p-.035)/.15);
-  $('.panorama').style.opacity=reveal;
-  $('.garden').style.opacity=1-reveal;
-  $('.portrait').style.transform='translateY('+(-out*14)+'%) scale('+(1+out*.18)+')';
-  $('.near').style.transform='translateY('+(-out*45)+'%) rotate('+out*32+'deg)';
-  $('.far').style.transform='translateY('+(out*80)+'%) rotate('+(-out*42)+'deg)';
-  fly(p);
-  $('.panorama').style.transform='scale('+(1+.15*ease(p/.42))+')';
-  $('main').style.transform='translateY('+(-110*out)+'px)';
-  $('main').style.opacity=1-out;
-  $('header').style.transform='translateY('+(-130*out)+'%)';
-  $('header').inert=$('main').inert=out>.85;
-  film.style.opacity=ease((p-.08)/.13);
+  const dt=Math.max(.001,Math.min(.05,(now-lastTime)/1000));
+  lastTime=now;
+  const goal=Math.min(scrollY,span);
+  y+=(goal-y)*(1-Math.exp(-dt*10));
+  if(Math.abs(goal-y)>.15)update();else y=goal;
+  const p=clamp(y/span),out=ease(p/.145);
+  fly(p,dt);
+  if(p===lastScene)return;
+  lastScene=p;
+  const zoom=ease(p/.27),mobile=viewportW<=840;
+  const endSize=mobile?Math.min(viewportW*1.28,viewportH*.67):Math.min(viewportW*.60,viewportH*.97);
+  const scale=1+(endSize/portraitSize-1)*zoom+.045*ease((p-.27)/.20);
+  const x=mobile?0:viewportW*.035*zoom;
+  const lift=mobile?viewportH*(.68-.36)*zoom:viewportH*.025*zoom;
+  portrait.style.transform='translate3d('+x+'px,'+(-lift)+'px,0) scale('+scale+')';
+  orbit.style.transform='scale('+(1+3.4*ease(p/.29))+')';
+  orbit.style.opacity=1-ease((p-.17)/.23);
+  nearBloom.style.transform='translateY('+(-out*45)+'%) rotate('+out*32+'deg)';
+  farBloom.style.transform='translateY('+(out*80)+'%) rotate('+(-out*42)+'deg)';
+  mainCopy.style.transform='translateY('+(-110*out)+'px)';
+  mainCopy.style.opacity=1-out;
+  topBar.style.transform='translateY('+(-130*out)+'%)';
+  topBar.inert=mainCopy.inert=out>.85;
+  film.style.opacity=ease((p-.095)/.145);
   intro.classList.toggle('dark',p>.145);
   scenes.forEach((scene,i)=>{
-    const a=p-[.16,.46,.77][i];
+    const a=p-[.20,.46,.77][i];
     scene.style.opacity=i?ease((a+.08)/.13):1;
-    if(i)scene.querySelector('img').style.transform='scale('+(1.08-.08*clamp((a+.08)/.36))+')';
-    const caption=scene.querySelector('figcaption');
+    if(i)photos[i].style.transform='scale('+(1.08-.08*clamp((a+.08)/.36))+')';
+    const caption=captions[i];
     caption.style.transform='translateY('+(35-72*clamp((a+.05)/.36))+'px)';
     caption.style.opacity=ease((a+.03)/.1)*(i===2?1:1-ease((a-.15)/.09));
     chapters[i].setAttribute('aria-pressed',i===(p<.45?0:p<.76?1:2));
     chapters[i].style.setProperty('--progress',clamp((p-[0,.45,.76][i])/[.45,.31,.24][i]));
   });
 }
-function update(){if(!frame)frame=requestAnimationFrame(render)}
+function update(){if(!frame && (scrollY<=span || lastScene!==1))frame=requestAnimationFrame(render)}
 function measure(){
   span=Math.max(0,$('.journey').offsetHeight-intro.offsetHeight);
-  y=scrollY;
+  viewportW=intro.clientWidth;
+  viewportH=intro.clientHeight;
+  measureRoute();
+  portraitSize=$('.portrait').offsetWidth;
+  lastScene=-1;
+  y=Math.min(scrollY,span);
   if(!span){
-    for(const el of document.querySelectorAll('.garden,.portrait,.bloom,.flight'))el.removeAttribute('style');
-    [intro,film,$('header'),$('main'),$('.panorama'),...film.querySelectorAll('figure,img,figcaption')].forEach(e=>{e.removeAttribute('style');e.inert=false});
+    for(const el of document.querySelectorAll('.garden,.portrait,.orbit,.bloom,.flight'))el.removeAttribute('style');
+    [intro,film,$('header'),$('main'),...film.querySelectorAll('figure,img,figcaption')].forEach(e=>{e.removeAttribute('style');e.inert=false});
     intro.classList.remove('dark');
   }
   update();
 }
-chapters.forEach((btn,i)=>btn.onclick=()=>scrollTo({top:span*[.27,.57,.92][i]}));
+chapters.forEach((btn,i)=>btn.onclick=()=>scrollTo({top:span*[.285,.57,.92][i]}));
 $('.skip').onclick=()=>$('#course').scrollIntoView();
 $('#watch').onclick=()=>{
   $('#course').scrollIntoView();
@@ -103,7 +163,11 @@ $('#watch').onclick=()=>{
   if(btn)btn.click();else $('#course video').play().catch(()=>{});
 };
 addEventListener('scroll',update,{passive:true});
-addEventListener('resize',measure);
+// Ignore mobile browser chrome changes that leave the sticky scene untouched.
+new ResizeObserver(measure).observe(intro);
+new IntersectionObserver(([entry])=>{
+  intro.classList.toggle('outside',!entry.isIntersecting);
+}).observe(intro);
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',measure);
 measure();
 function step(second){
