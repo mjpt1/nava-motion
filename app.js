@@ -41,8 +41,8 @@ groups.forEach(([title,lessons,times],i)=>{
 const clamp=x=>Math.max(0,Math.min(x,1));
 function ease(x){x=clamp(x);return x*x*(3-2*x)}
 // Keyframes in viewport percentages. Hermite tangents keep turns continuous.
-const widePath=[[46,29],[53,46],[48,74],[32,81],[14,66],[10,32],[25,8],[43,8],[53,24],[56,56],[48,77],[24,80],[11,59],[10,28],[17,8],[45,7],[55,16],[56,50],[54,74]];
-const narrowPath=[[88,56],[84,69],[66,78],[28,76],[10,55],[15,28],[39,9],[83,13],[87,43],[76,53],[33,55],[12,45],[12,25],[36,10],[83,14],[89,36],[82,51]];
+const widePath=[[46,29],[53,39],[50,58],[38,72],[19,73],[11,61],[14,51],[23,57],[39,79],[51,75],[56,50],[54,29],[47,19],[33,10],[14,20],[9,31],[16,38]];
+const narrowPath=[[88,56],[80,70],[57,74],[22,61],[10,43],[13,35],[22,45],[35,55],[62,54],[86,43],[88,26],[76,14],[58,10],[36,11],[14,16],[16,22],[23,20]];
 const flyer=$('.flight');
 let heading=130,bank=0,previousP=0,lastTime=0,viewportW,viewportH,portraitSize;
 function point(path,p){
@@ -78,17 +78,23 @@ function distanceAt(p){
 
 function fly(p,dt){
   const path=route;
-  p=distanceAt(p);
+  const rest=ease((p-.86)/.10);
+  const travel=clamp(p/.96);
+  // Ease into the last flower, leaving room to settle before the story unpins.
+  p=distanceAt(travel<.8?travel:.8+.2*(1-Math.pow(1-(travel-.8)*5,2))*(.5+(travel-.8)*2.5));
   const [x,y]=point(path,p);
   const [x0,y0]=point(path,p-.001),[x1,y1]=point(path,p+.001);
   const delta=p-previousP;
   if(Math.abs(delta)>.000001)direction=Math.sign(delta);
   previousP=p;
-  const target=Math.atan2((y1-y0)*direction,(x1-x0)*direction)*180/Math.PI+90;
+  const tangent=Math.atan2((y1-y0)*direction,(x1-x0)*direction)*180/Math.PI+90;
+  const target=tangent+(((36-tangent)%360+540)%360-180)*rest;
   const turn=((target-heading)%360+540)%360-180;
   heading+=turn*(1-Math.exp(-dt*12));
   bank+=(Math.max(-38,Math.min(38,turn*.55))-bank)*(1-Math.exp(-dt*7));
-  const size=.92+.15*Math.sin(p*5*Math.PI)+.14*clamp(Math.abs(delta)/dt*3);
+  flyer.style.setProperty('--rest',rest);
+  flyer.classList.toggle('landed',rest>.98);
+  const size=.92-.03*rest+.15*Math.sin(p*5*Math.PI)+.14*clamp(Math.abs(delta)/dt*3);
   flyer.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) perspective(420px) rotateZ('+heading+'deg) rotateY('+bank+'deg) scale('+size+')';
   if(Math.abs(turn)>.15||Math.abs(bank)>.15)update();
 }
@@ -98,7 +104,40 @@ let frame=0,span=0,y=scrollY;
 const portrait=$('.portrait'),orbit=$('.orbit'),nearBloom=$('.near'),farBloom=$('.far');
 const mainCopy=$('main'),topBar=$('header');
 const captions=scenes.map(el=>el.querySelector('figcaption'));
-const photos=scenes.map(el=>el.querySelector('img'));
+const perch=$('.perch'),curtain=$('.curtain');
+const petals=Array.from({length:9},(_,i)=>{
+  const el=document.createElement('div');
+  el.style.setProperty('--hue',i%2?'#e1b8e7':'#b59ce3');
+  curtain.append(el);
+  return el;
+});
+function transition(p){
+  const second=p>.59;
+  const t=clamp((p-(second ? .655 : .34))/.16);
+  const phase=p<.42?0:p<.735?1:2;
+  const burst=Math.sin(t*Math.PI);
+  const origin=viewportW<=840?.50:.31;
+  petals.forEach((el,i)=>{
+    el.hidden=!(t>0&&t<1);
+    if(el.hidden)return;
+    const d=(i-4)/4;
+    const u=clamp((t-.09*Math.abs(d))/.91);
+    const radius=viewportW<=840?viewportW:viewportH;
+    const size=(1.08-.78*Math.abs(d))*Math.pow(Math.sin(u*Math.PI),2);
+    const x=viewportW*origin+radius*((u-.5)*3.4*(second?-1:1)+d*.3);
+    const y=viewportH*(viewportW<=840?.36:.5)+radius*(d*.62+.12*Math.sin(6*u+i));
+    el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) rotate('+(u*155+i*56)+'deg) scale('+size+')';
+  });
+  portrait.style.opacity=1-ease((burst-.69)/.29);
+
+  const open=ease((p-.805)/.135);
+  perch.style.transform='translate(-50%,-50%) scale('+open+') rotate('+((1-open)*-78)+'deg)';
+  perch.style.opacity=open;
+  $('.garden').style.backgroundColor=phase===1?'#c5b3eb':phase===2?'#f9e3ee':'transparent';
+  setPose(phase,p);
+  return burst;
+}
+
 let lastScene=-1;
 function render(now){
   frame=0;
@@ -111,11 +150,13 @@ function render(now){
   const p=clamp(y/span),out=ease(p/.145);
   fly(p,dt);
   if(p===lastScene)return;
+  if(!playFrame && (lastScene<0 || (lastScene>.97)!==(p>.97)))movie.textContent=p>.97?"پخش دوباره":"پخش داستان";
   lastScene=p;
+  const burst=transition(p);
   const zoom=ease(p/.27),mobile=viewportW<=840;
-  const endSize=mobile?Math.min(viewportW*1.28,viewportH*.67):Math.min(viewportW*.60,viewportH*.97);
-  const scale=1+(endSize/portraitSize-1)*zoom+.045*ease((p-.27)/.20);
-  const x=mobile?0:viewportW*.035*zoom;
+  const endSize=mobile?Math.min(viewportW*1.04,viewportH*.59):Math.min(viewportW*.54,viewportH*.86);
+  const scale=1+(endSize/portraitSize-1)*zoom+.19*burst+.055*ease((p-.78)/.20);
+  const x=(mobile?0:viewportW*.035*zoom)+burst*viewportW*(p<.59?-.05:.05);
   const lift=mobile?viewportH*(.68-.36)*zoom:viewportH*.025*zoom;
   portrait.style.transform='translate3d('+x+'px,'+(-lift)+'px,0) scale('+scale+')';
   orbit.style.transform='scale('+(1+3.4*ease(p/.29))+')';
@@ -130,16 +171,17 @@ function render(now){
   intro.classList.toggle('dark',p>.145);
   scenes.forEach((scene,i)=>{
     const a=p-[.20,.46,.77][i];
-    scene.style.opacity=i?ease((a+.08)/.13):1;
-    if(i)photos[i].style.transform='scale('+(1.08-.08*clamp((a+.08)/.36))+')';
+    const chapter=[1-ease((p-.35)/.13),ease((p-.35)/.13)*(1-ease((p-.66)/.14)),ease((p-.66)/.14)];
+    scene.style.opacity=chapter[i];
+
     const caption=captions[i];
     caption.style.transform='translateY('+(35-72*clamp((a+.05)/.36))+'px)';
-    caption.style.opacity=ease((a+.03)/.1)*(i===2?1:1-ease((a-.15)/.09));
+    caption.style.opacity=ease((a+.03)/.1)*(i===2?1:1-ease((a-.125)/.075));
     chapters[i].setAttribute('aria-pressed',i===(p<.45?0:p<.76?1:2));
     chapters[i].style.setProperty('--progress',clamp((p-[0,.45,.76][i])/[.45,.31,.24][i]));
   });
 }
-function update(){if(!frame && (scrollY<=span || lastScene!==1))frame=requestAnimationFrame(render)}
+function update(){if(!frame && (scrollY<=span || lastScene!==1 || Math.abs(bank)>.15))frame=requestAnimationFrame(render)}
 function measure(){
   span=Math.max(0,$('.journey').offsetHeight-intro.offsetHeight);
   viewportW=intro.clientWidth;
@@ -155,7 +197,7 @@ function measure(){
   }
   update();
 }
-chapters.forEach((btn,i)=>btn.onclick=()=>scrollTo({top:span*[.285,.57,.92][i]}));
+chapters.forEach((btn,i)=>btn.onclick=()=>scrollTo({top:span*[.276,.565,.97][i]}));
 $('.skip').onclick=()=>$('#course').scrollIntoView();
 $('#watch').onclick=()=>{
   $('#course').scrollIntoView();
@@ -204,7 +246,7 @@ players.forEach(player=>{
 document.querySelectorAll('video').forEach((video,index)=>{
   const cover=document.createElement('button');
   cover.className='cover';
-  cover.style.backgroundImage='linear-gradient(0deg,#1b082ee0,transparent 70%),url('+['hero','labor','embrace'][index]+'.webp)';
+  cover.style.backgroundImage='linear-gradient(0deg,#1b082ee0,transparent 70%),url('+['mother','birth','cuddle'][index]+'.webp)';
   cover.setAttribute('aria-label','پخش '+video.getAttribute('aria-label'));
   cover.innerHTML='<b><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4L19 12L6 20Z"/></svg></b>'+['معرفی دوره  ·  ۲:۱۸','تجربه اول  ·  ۳:۳۹','تجربه دوم  ·  ۲:۵۳'][index];
   video.before(cover);
@@ -245,7 +287,7 @@ for(const wing of document.querySelectorAll('.wing')){
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 intro.addEventListener('pointermove',e=>{
-  if(reduced.matches||e.pointerType!=='mouse')return;
+  if(reduced.matches||lastScene>.84||e.pointerType!=='mouse')return;
   $('.butterfly').style.translate=((e.clientX/innerWidth-.5)*28)+'px '+((e.clientY/innerHeight-.5)*22)+'px';
 });
 const entrance=new IntersectionObserver(items=>{
@@ -264,3 +306,32 @@ function drift(){
   }
 }
 addEventListener('scroll',drift,{passive:true});
+
+// Native scrolling always takes precedence over playback.
+const movie=$('#movie');
+let playFrame=0;
+function stopMovie(){
+  cancelAnimationFrame(playFrame);
+  playFrame=0;
+  movie.textContent=lastScene>.97?'پخش دوباره':'پخش داستان';
+  movie.setAttribute('aria-pressed','false');
+}
+movie.onclick=()=>{
+  if(playFrame)return stopMovie();
+  const initial=lastScene>.97?0:Math.max(0,lastScene);
+  if(initial===0){scrollTo({top:0,behavior:"instant"});measure()}
+  const start=performance.now();
+  movie.textContent='توقف پخش';
+  movie.setAttribute('aria-pressed','true');
+  function tick(time){
+    const progress=clamp(initial+(time-start)/23000);
+    scrollTo({top:progress*span,behavior:'instant'});
+    if(progress<1)playFrame=requestAnimationFrame(tick);
+    else stopMovie();
+  }
+  playFrame=requestAnimationFrame(tick);
+};
+for(const event of ['wheel','touchmove','keydown','pointerdown']){
+  addEventListener(event,e=>{if(playFrame&&(event==='wheel'||event==='touchmove'||!movie.contains(e.target)))stopMovie()},{passive:true});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMovie()});

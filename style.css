@@ -247,3 +247,64 @@ figure:nth-child(2):after{background:linear-gradient(transparent 25%,#230c4be6)}
   figure:first-child:after{background:linear-gradient(transparent 26%,#27103822 42%,#30184cf5 78%)}
 }
 .outside .butterfly,.outside .wing{animation-play-state:paused}
+
+/* Animated portrait, moving foreground petals and the final perch */
+.portrait canvas{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none}
+.movieControls,.perch,.curtain{display:none}
+.garden{transition:background-color .35s}
+@media(prefers-reduced-motion:no-preference) and (min-height:580px){
+  .film figure img{display:none}
+  .film figure{background:none}
+  .film figure:nth-child(2):after{background:linear-gradient(90deg,#43127110 24%,#42266c30 43%,#29114df2 76%)}
+  .film figure:nth-child(3):after{background:linear-gradient(90deg,transparent 32%,#54304a20 45%,#4d2447fa 84%)}
+  .movieControls{position:absolute;z-index:6;bottom:3%;left:5%;display:flex;align-items:center;gap:6px;direction:rtl}
+  .movieControls button{background:#fffefaed;color:#482563;border-radius:36px;font-size:14px;padding:9px 17px;box-shadow:0 3px 14px #43266112}
+  .movieControls .skip{display:block;position:static;padding:9px 15px}
+  #movie:before{content:"";display:inline-block;border:6px solid transparent;border-left:10px solid currentColor;margin-left:6px;vertical-align:middle}
+  #movie[aria-pressed=true]:before{border:0;border-inline:3px solid;width:4px;height:12px}
+  .curtain{display:block;position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+  .curtain div{position:absolute;top:0;left:0;width:90svh;height:72svh;border-radius:95% 6% 77% 31%;background:radial-gradient(ellipse at 85% 16%,#fff1f9,var(--hue) 49%,#744a96);box-shadow:inset 0 0 40px #fffc,0 20px 80px #42207344;opacity:.96}
+  .perch{display:block;z-index:4;position:absolute;top:40%;left:16%;width:clamp(85px,9vw,155px);filter:drop-shadow(0 8px 11px #61285f47);pointer-events:none;opacity:0}
+  .perch div{background:linear-gradient(90deg,#fff1fd,#fffef5 55%,#ffcef5);box-shadow:inset 0 -12px 15px #e7aacc77,0 2px 6px #95659b30}
+  .flight{z-index:5}
+  .flight .butterfly{transition:translate .35s,scale .4s}
+  .landed .butterfly{animation:none;translate:0 0!important;scale:.86}
+  .landed .wing{animation:fold 4s ease-in-out infinite}
+  @keyframes fold{0%,100%{transform:scaleX(var(--mirror)) rotateY(63deg)}50%{transform:scaleX(var(--mirror)) rotateY(43deg)}}
+}
+@media(prefers-reduced-motion:no-preference) and (min-height:580px) and (max-width:840px){
+  .film figure:nth-child(n):after{background:linear-gradient(transparent 26%,#31174818 43%,#32184df5 71%)}
+  .movieControls{top:46.6%;bottom:auto;left:50%;translate:-50% -50%;transition:none}
+  .movieControls button{padding:5px 12px;font-size:12px}
+  .movieControls .skip{display:none}
+  .dark .movieControls{top:4.5%;left:auto;right:4%;translate:none}
+  .movieControls:has(#movie[aria-pressed=true]){top:4.5%}
+  .curtain div{width:98vw;height:95vw}
+  .perch{width:16vw;top:21%;left:23%}
+}
+@media(prefers-reduced-motion:reduce),(max-height:579px){
+  .film figure img{object-fit:contain;object-position:0 50%;width:58%}
+  .film figure:first-child{background:none}
+}
+@media(max-width:840px) and (prefers-reduced-motion:reduce),(max-width:840px) and (max-height:579px){
+  .film figure img{object-position:50% 0;width:100%;height:60%}
+  .film figure:after{background:linear-gradient(transparent 35%,#291a42 65%)}
+}
+@media(max-width:840px) and (max-height:740px) and (min-height:580px){
+ .movieControls{top:47%}
+ .intro:not(.dark) .movieControls{left:16%}
+}
+.landed .butterfly{filter:saturate(1.9) contrast(1.25) drop-shadow(1px 3px 2px #50216fb0)}
+.landed .wing svg{stroke:#4f1b72;stroke-width:2}
+@media(max-width:840px) and (min-height:580px){
+  .intro:not(.dark) .movieControls{top:auto;bottom:11%;left:15%;translate:-50% 0}
+  .intro:not(.dark) .movieControls button{box-shadow:0 4px 16px #40146d30}
+  .dark .movieControls{top:2%;right:4%}
+}
+@media(max-width:840px) and (max-height:710px){
+  .film figcaption{bottom:11%}
+  .film figcaption p{font-size:14px;line-height:1.75}
+}
+@media(max-width:840px) and (min-height:580px){
+ .intro:not(.dark) .movieControls{top:48%;bottom:auto;left:15%;translate:-50% -50%}
+}
