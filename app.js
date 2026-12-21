@@ -7,18 +7,6 @@ function toggleMenu(open){
 $('#menu').onclick=()=>toggleMenu(!nav.classList.contains('open'));
 nav.onclick=()=>toggleMenu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
-const plans=[
- ['شروع آرام','شناخت تغییرات بدن و تنظیم زمان فعالیت‌های سبک با توجه به خستگی و حالت تهوع.'],
- ['تعادل و قدرت','آشنایی با حرکات حمایتی، وضعیت مناسب بدن و راه‌های کم کردن فشار روی کمر.'],
- ['آمادگی برای زایمان','تمرکز بر تنفس، استراحت بین حرکت‌ها و یافتن وضعیت‌های راحت با راهنمایی ماما.']
-];
-const tabs=document.querySelectorAll('.tabs button');
-tabs.forEach((button,i)=>button.onclick=()=>{
-  tabs.forEach(t=>t.setAttribute('aria-pressed',t===button));
-  $('#title').textContent=plans[i][0];
-  $('#info').textContent=plans[i][1];
-});
-tabs[0].click();
 const breath=$('#breath'),orb=$('#orb');
 let timer;
 $('#play').onclick=()=>{
@@ -34,94 +22,86 @@ $('#play').onclick=()=>{
 };
 breath.onclose=()=>{clearTimeout(timer);orb.classList.remove('in')};
 document.querySelectorAll('.close,#stop').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
-
-// Keep native scrolling. Interpolate only the visual layers.
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const art=$('.art'), photo=$('.photo'), hero=$('.intro'), story=$('#story');
-const cards=[...document.querySelectorAll('article')];
-const clamp=x=>Math.max(0,Math.min(1,x));
-const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
-let frame=0, y=scrollY, geometry;
-function measure(){
-  const box=art.getBoundingClientRect();
-  geometry={left:box.left,top:box.top-hero.getBoundingClientRect().top,
-    w:box.width,h:box.height,W:hero.clientWidth,H:hero.clientHeight,
-    span:$('.journey').offsetHeight-hero.offsetHeight,
-    start:$('#benefits').offsetTop,duration:$('#benefits').offsetHeight-story.offsetHeight,
-    step:cards[0].offsetWidth+innerWidth*.05};
-  y=scrollY;
-  requestFrame();
-}
-function layer(el,transform,opacity=1){
-  el.style.transform=transform;
-  el.style.opacity=clamp(opacity);
-}
+const groups=[
+ ['حرکت و قدرت در بارداری',['تمرین‌های کمردرد','تمرین‌های درد لگن','تقویت عضلات','قدرت و انعطاف','تمرین‌های مربوط به یبوست و سوزش سر دل'],[40,40,40,40,40]],
+ ['آرامش و تعادل',['تکنیک‌های کاهش استرس','تمرین‌های تعادلی','مراقبه و تن‌آرامی'],[40,30,20]],
+ ['در اتاق زایمان',['آمادگی برای باز شدن دهانه رحم','قرارگیری سر جنین در لگن','تنفس در زایمان','حرکت‌های اتاق زایمان','شروع درد زایمان','کار با توپ زایمان'],[40,20,20,40,30,20]],
+ ['تمرین‌های القای زایمان',['بخش اول','بخش دوم','بخش سوم','بخش چهارم','بخش پنجم'],[30,30,30,20,20]]
+];
+const fa=n=>n.toLocaleString('fa-IR');
+groups.forEach(([title,lessons,times],i)=>{
+  const group=document.createElement('details');
+  group.name='lessons';
+  group.open=!i;
+  group.innerHTML='<summary>'+fa(i+1)+'　'+title+'</summary>'+
+    (i>1?'<p>فقط با تأیید و راهنمایی مستقیم تیم درمان.</p>':'')+
+    lessons.map((l,k)=>'<div>'+l+'<span>'+fa(times[k])+' دقیقه</span></div>').join('');
+  $('#modules').append(group);
+});
+const clamp=x=>Math.max(0,Math.min(x,1));
+function ease(x){x=clamp(x);return x*x*(3-2*x)}
+const intro=$('.intro'),film=$('.film'), chapters=[...document.querySelectorAll('[data-ch]')];
+const scenes=[...film.querySelectorAll('figure')];
+let frame=0,span=0,y=scrollY;
 function render(){
   frame=0;
-  if(reduce.matches)return;
-  y+=(scrollY-y)*.19;
-  if(Math.abs(scrollY-y)<.25)y=scrollY;
-  else requestFrame();
-  const {left,top,w,h,W,H,span,start,duration,step}=geometry;
-  $('.meter').style.transform='scaleX('+clamp(y/(document.documentElement.scrollHeight-innerHeight))+')';
-  if(span>0){
-    const progress=clamp(y/span), p=clamp(progress*3.2), zoom=ease(p/.71), fade=1-ease(p/.34);
-    layer($('.copy'),'translate3d(0,'+(-p*H*.9)+'px,0)',fade);
-    layer($('header'),'translateY('+(-p*450)+'px)',fade);
-    $('header').inert=$('.copy').inert=p>.32;
-    $('.down').style.opacity=fade;
-    $('.down').inert=p>.32;
-    layer($('.badge'),'translateY('+(-p*H)+'px)',fade);
-    layer($('.spark'),'translateY('+(p*H*.5)+'px) rotate('+p*350+'deg)',fade);
-    layer($('.tiny'),'translateX('+(-p*W*.4)+'px)',fade);
-    art.style.setProperty('--edge',fade);
-    art.style.setProperty('--turn',p*100+'deg');
-    photo.style.width=w+(W-w)*zoom+'px';
-    photo.style.height=h+(H-h)*zoom+'px';
-    photo.style.transform='translate3d('+(-left*zoom)+'px,'+(-top*zoom)+'px,0)';
-    photo.style.borderRadius=[52,48,31,32,55,55,27,36].map(n=>n*(1-zoom)+'%').join(' ').replace(/^(\S+ \S+ \S+ \S+) /,'$1 / ');
-    photo.style.setProperty('--veil',ease((p-.28)/.52));
-    layer($('.photo img'),'scale('+(1+.19*p)+') translateY('+clamp((y-span)/H)*6+'%)');
-    const film=$('.film');
-    film.style.opacity=ease((progress-.18)/.105);
-    film.querySelectorAll('figure').forEach((scene,i)=>{
-      const offset=progress-[.27,.53,.83][i];
-      const opacity=i===0?1:ease((offset+.09)/.105);
-      scene.style.opacity=opacity;
-      const phase=clamp((offset+.09)/.38);
-      if(i)layer(scene.querySelector('img'),'scale('+(1.09-.08*phase)+')');
-      layer(scene.querySelector('figcaption'),'translateY('+(30-75*phase)+'px)',ease((offset+.035)/.09)*(i===2?1:1-ease((offset-.12)/.08)));
-    });
-    $('.reel span').style.transform='scaleX('+clamp((progress-.2)/.8)+')';
-    const pos=2*clamp((y-start)/duration);
-    const enter=ease((y-start+H)/H);
-    layer($('.grid'),'translate3d('+pos*step+'px,'+(1-enter)*120+'px,0)');
-    cards.forEach((card,i)=>{
-      const delta=pos-i;
-      layer(card,'rotateY('+delta*22+'deg) scale('+(1-.18*clamp(Math.abs(delta)))+')',1-.6*Math.abs(delta));
-    });
-  }
-  const t=clamp((y+innerHeight-$('.tint').offsetTop)/(innerHeight+$('.tint').offsetHeight));
-  layer($('.halo'),'translate(-50%,-50%) rotate('+t*190+'deg) scale('+(.55+t)+')');
-  layer($('#plans'),'translateY('+(1-ease(t*2.3))*90+'px)');
-  document.querySelectorAll('details').forEach(el=>{
-    const f=ease((y+innerHeight-el.offsetTop)/140);
-    layer(el,'translateX('+(1-f)*55+'px)',.2+.8*f);
+  if(!span)return;
+  y+=(scrollY-y)*.21;
+  if(Math.abs(scrollY-y)>.3)update();else y=scrollY;
+  const p=clamp(y/span),out=ease(p/.16);
+  $('.panorama').style.transform='scale('+(1+.15*ease(p/.42))+')';
+  $('main').style.transform='translateY('+(-110*out)+'px)';
+  $('main').style.opacity=1-out;
+  $('header').style.transform='translateY('+(-130*out)+'%)';
+  $('header').inert=$('main').inert=out>.85;
+  film.style.opacity=ease((p-.08)/.13);
+  intro.classList.toggle('dark',p>.145);
+  scenes.forEach((scene,i)=>{
+    const a=p-[.16,.46,.77][i];
+    scene.style.opacity=i?ease((a+.08)/.13):1;
+    if(i)scene.querySelector('img').style.transform='scale('+(1.08-.08*clamp((a+.08)/.36))+')';
+    const caption=scene.querySelector('figcaption');
+    caption.style.transform='translateY('+(35-72*clamp((a+.05)/.36))+'px)';
+    caption.style.opacity=ease((a+.03)/.1)*(i===2?1:1-ease((a-.15)/.09));
+    chapters[i].setAttribute('aria-pressed',i===(p<.45?0:p<.76?1:2));
+    chapters[i].style.setProperty('--progress',clamp((p-[0,.45,.76][i])/[.45,.31,.24][i]));
   });
 }
-function requestFrame(){if(!frame)frame=requestAnimationFrame(render)}
-addEventListener('scroll',requestFrame,{passive:true});
+function update(){if(!frame)frame=requestAnimationFrame(render)}
+function measure(){
+  span=Math.max(0,$('.journey').offsetHeight-intro.offsetHeight);
+  y=scrollY;
+  if(!span){
+    [intro,film,$('header'),$('main'),$('.panorama'),...film.querySelectorAll('figure,img,figcaption')].forEach(e=>{e.removeAttribute('style');e.inert=false});
+    intro.classList.remove('dark');
+  }
+  update();
+}
+chapters.forEach((btn,i)=>btn.onclick=()=>scrollTo({top:span*[.27,.57,.92][i]}));
+$('.skip').onclick=()=>$('#course').scrollIntoView();
+$('#watch').onclick=()=>{
+  $('#course').scrollIntoView();
+  const btn=$('#course .cover');
+  if(btn)btn.click();else $('#course video').play().catch(()=>{});
+};
+addEventListener('scroll',update,{passive:true});
 addEventListener('resize',measure);
-reduce.addEventListener('change',()=>location.reload());
-document.fonts.ready.then(measure);
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',measure);
 measure();
-
-const requestForm=$('#request');
-requestForm.onsubmit=event=>{
+function step(second){
+  $('#choose').hidden=second;
+  $('#contact').hidden=!second;
+  (second?$('#first'):$('#next')).focus();
+}
+$('#next').onclick=()=>step(true);
+$('#back').onclick=()=>step(false);
+$('#request').onsubmit=event=>{
   event.preventDefault();
-  const first=requestForm.querySelector('input').value.trim();
-  const topic=requestForm.querySelector('select').value;
-  const message='سلام، '+(first?first+' هستم. ':'')+'برای '+topic+' راهنمایی می‌خواهم. لطفاً در واتساپ با من در تماس باشید.';
+  if($('#contact').hidden)return step(true);
+  const first=$('#first').value.trim();
+  const phone=$('#phone').value.replace(/[۰-۹٠-٩]/g,n=>n.charCodeAt(0)%16);
+  const topic=$('#choose input:checked').value;
+  const message='سلام، '+(first?first+' هستم. ':'')+'برای '+topic+' راهنمایی می‌خواهم. '+(phone?'شماره تماس من '+phone:'لطفاً در واتساپ پاسخ بدهید.');
   location.assign('https://wa.me/989197478690?text='+encodeURIComponent(message));
 };
 const players=[...document.querySelectorAll('audio,video')];
@@ -154,3 +134,18 @@ document.querySelectorAll('video').forEach((video,index)=>{
     video.play().catch(()=>{ /* Native controls remain available. */ });
   };
 });
+
+const quotes=[
+  ['سمانه','با این که زایمان اولم بود زود زایمان کردم'],
+  ['مریم','قبل از شروع ورزش ها بلند شدن نشستن برام سخت بود و درد های لگنی خیلی اذیتم می کرد وقتی ورزشها رو با شما شروع کردم این دردها کم شد و از بین رفت.'],
+  ['سارا','با پشتیبانی ایشون من کاملا خیالم راحت بود و نگرانی نداشتم']
+];
+let selected=0;
+function changeQuote(delta){
+  selected=(selected+delta+quotes.length)%quotes.length;
+  const [author,words]=quotes[selected];
+  $('blockquote').innerHTML='«'+words+'»<cite>'+author+'　·　'+fa(selected+1)+' از '+fa(quotes.length)+'</cite>';
+}
+$('.quotes button').onclick=()=>changeQuote(-1);
+$('.quotes button:last-child').onclick=()=>changeQuote(1);
+changeQuote(0);
