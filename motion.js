@@ -1,4 +1,4 @@
-// Portrait-space joint masks. Keep each background, face and torso locked.
+// Portrait-space joint masks. Scroll drives each pose; only breathing follows wall time.
 const setPose=(()=>{
   const box=document.querySelector('.portrait');
   const pictures=Array.from(document.querySelectorAll('.film > figure > img'));
@@ -21,11 +21,11 @@ const setPose=(()=>{
   let phase=0,progress=0,visible=false,ready=false,raf=0,previous=-100;
   const active=matchMedia('(prefers-reduced-motion:no-preference) and (min-height:580px)');
   const fallback=()=>{ready=false;canvas.remove();showFrame(active.matches?phase:0)};
-  let draw;
+  let draw,rendered=-1;
   function updateFrame(ms){
     raf=0;
     if(!ready||!visible||!active.matches||document.hidden)return;
-    if(ms-previous>=1000/32){
+    if(progress!==rendered || ms-previous>=1000/30){
       draw(ms*.001,phase,progress);
       previous=ms;
     }
@@ -41,7 +41,7 @@ const setPose=(()=>{
   });
   document.addEventListener('visibilitychange',resume);
   async function start(){
-    if(!active.matches)return;
+
     await Promise.all(pictures.map(img=>img.decode()));
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true});
     if(!gl)return;
@@ -62,42 +62,62 @@ const setPose=(()=>{
       out vec2 uv;
       uniform vec3 clock;
       mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+      // Joint coordinates are authored in a 320-unit square, y down.
+      vec2 joint(vec2 p, vec2 origin, float angle, float weight){
+        return mix(p,origin+rot(angle)*(p-origin),weight);
+      }
+      float band(float x,float a,float b,float feather){
+        return smoothstep(a-feather,a,x)*(1.-smoothstep(b,b+feather,x));
+      }
+      float arc(float p,float a,float b,float c){
+        return smoothstep(a,b,p)*(1.-smoothstep(b,c,p));
+      }
       void main(){
         uv=pos;
-        float time=clock.x, phase=clock.y;
-        vec3 v=vec3(pos,0.);
-        if(phase<.5){
-          // The dividing line follows the transparent gap above the bun.
-          float boundary=.15+.88*max(.56-pos.x,0.)-.062*smoothstep(.50,.65,pos.x)
-                        +.055*smoothstep(.76,.83,pos.x);
-          float arm=(1.-smoothstep(boundary-.026,boundary,pos.y))
-                    *(1.-smoothstep(.12,.27,pos.y))*smoothstep(.31,.365,pos.x);
-          vec2 shoulder=vec2(.414,.256);
-          vec2 raised=shoulder+rot(.019*sin(time*1.28))*(pos-shoulder);
-          v.xy=mix(pos,raised,arm);
-        }else if(phase<1.5){
-          // A small stroke of the upper hand. No movement of the abdomen or ball.
-          vec2 bounds=abs(rot(.13)*(pos-vec2(.529,.504)));
-          float hand=(1.-smoothstep(.077,.116,bounds.x))*
-                     (1.-smoothstep(.037,.067,bounds.y));
-          v.xy+=vec2(.004*sin(time*1.31),.0015*cos(time*1.31))*hand;
+        vec2 q=320.*pos, v=q;
+        float x=q.x,y=q.y,p=clock.z;
+        float breath=sin(clock.x*1.42);
+        if(clock.y<.5){
+          // Distal to proximal: the wrist inherits elbow and shoulder motion.
+          float gap=max(23.,205.-x)+.32*max(x-225.,0.)+.38*max(x-240.,0.);
+          float arm=(1.-smoothstep(gap-1.6,gap+1.6,y))*smoothstep(104.,114.,x);
+          float reach=arc(p,0.,.115,.295)+.58*arc(p,.285,.355,.43);
+          float lift=reach+.065*breath;
+          v=joint(v,vec2(217,9),-.115*lift,arm*smoothstep(205.,225.,x));
+          v=joint(v,vec2(158,33),-.072*lift,arm*smoothstep(143.,175.,x));
+          v=joint(v,vec2(131,112),-.077*lift,arm*(1.-smoothstep(88.,132.,y)));
+          float neck=(1.-arm)*smoothstep(145.,163.,x)*(1.-smoothstep(88.,128.,y));
+          v=joint(v,vec2(174,105),-.045*lift,neck);
+          float spine=band(x,120.,199.,13.)*(1.-smoothstep(124.,178.,y));
+          v.y-=(1.6*reach+.65*breath)*max(arm,spine);
+        }else if(clock.y<1.5){
+          float load=arc(p,.44,.535,.63)+.72*arc(p,.615,.684,.74);
+          float sway=arc(p,.43,.51,.59)-arc(p,.59,.662,.735);
+          // Pelvis settles into the ball. Shoes, monitor and midwife stay planted.
+          float trunk=band(x,126.,207.,18.);
+          float seat=band(x,112.,214.,28.)*smoothstep(155.,207.,y);
+          float weight=max(trunk,seat)*(1.-smoothstep(205.,303.,y));
+          float palm=band(x,148.,190.,18.)*band(y,151.,172.,15.);
+          v=joint(v,vec2(216,161),.13*sway,palm);
+          v.x-=4.*load*palm;
+          float head=band(x,137.,222.,10.)*(1.-smoothstep(75.,106.,y));
+          v=joint(v,vec2(162,87),.083*sway-.04*load,head);
+          v=joint(v,vec2(160,204),.028*sway,weight*smoothstep(80.,125.,x));
+          v.y+=weight*(6.*load-.9*breath);
         }else{
-          // Keep the illustration in its original plane. Only the bundle and
-          // supporting hands move together; feather the motion into the sleeves.
-          vec2 local=rot(.32)*(pos-vec2(.519,.511));
-          vec2 edge=abs(local)-vec2(.132,.046);
-          float d=length(max(edge,vec2(0.)));
-          float cradle=(1.-smoothstep(.066,.129,d))
-            *smoothstep(.267,.354,pos.x)*(1.-smoothstep(.682,.735,pos.x))
-            *smoothstep(.329,.398,pos.y)*(1.-smoothstep(.616,.678,pos.y));
-          float rock=sin(time*1.32);
-          vec2 pivot=vec2(.52,.575);
-          vec2 arms=pivot+rot(.017*rock)*(pos-pivot);
-          arms+=vec2(.003*rock,-.0025*cos(time*1.32));
-          v=vec3(mix(pos,arms,cradle),0.);
+          // Keep the infant rigid in the cradle of both forearms.
+          float cuddle=smoothstep(.755,.92,p);
+          float rock=arc(p,.742,.815,.887)-arc(p,.887,.955,1.)+.12*breath;
+          float top=158.-.36*(x-110.)+max(x-222.,0.);
+          float bundle=band(x,111.,219.,17.)*smoothstep(top-22.,top,y)
+                      *(1.-smoothstep(197.,225.,y));
+          v=joint(v,vec2(157,185),.05*rock-.022*cuddle,bundle);
+          v+=bundle*vec2(3.8*rock-2.*cuddle,-4.5*cuddle-.7*breath);
+          float head=band(x,140.,222.,14.)*(1.-smoothstep(96.,122.,y));
+          v=joint(v,vec2(162,104),.105*cuddle+.023*rock,head);
+          v.y+=head*2.5*cuddle;
         }
-        vec2 xy=(v.xy-.5)*vec2(2.,-2.);
-        gl_Position=vec4(xy*.947,-v.z,1.-.12*v.z);
+        gl_Position=vec4((v/320.-.5)*vec2(2.,-2.)/1.24,0.,1.);
       }`);
     compile(gl.FRAGMENT_SHADER,`#version 300 es
       precision highp float;
@@ -116,7 +136,7 @@ const setPose=(()=>{
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     const clock=gl.getUniformLocation(program,'clock');
-    const vertices=[],indices=[],n=144;
+    const vertices=[],indices=[],n=196;
     for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
       vertices.push(i/n,j/n);
       const k=j*(n+1)+i;
@@ -137,6 +157,7 @@ const setPose=(()=>{
       return tex;
     });
     draw=(t,index,p)=>{
+      rendered=p;
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bindTexture(gl.TEXTURE_2D,textures[index]);
       gl.uniform3f(clock,t,index,p);

@@ -249,7 +249,7 @@ figure:nth-child(2):after{background:linear-gradient(transparent 25%,#230c4be6)}
 .outside .butterfly,.outside .wing{animation-play-state:paused}
 
 /* Animated portrait, moving foreground petals and the final perch */
-.portrait canvas{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none}
+.portrait canvas{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none}
 .movieControls,.perch,.curtain{display:none}
 .garden{transition:background-color .35s}
 @media(prefers-reduced-motion:no-preference) and (min-height:580px){
