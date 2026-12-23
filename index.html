@@ -137,6 +137,60 @@ body{background:#fff}
 }
 .ma .focusSlide img[src*="hero.webp"]{object-fit:cover}
 .ma .focusSlide[hidden]{display:none!important}
+.ma .sceneArt{display:block;width:128px;margin:0 auto 14px}
+.ma .questions details{overflow:hidden;padding:12px 0}
+.ma .questions details summary{padding:12px!important;border-radius:14px;align-items:center;gap:12px;transition:background-color .25s}
+.ma .questions summary svg{flex:none;color:#7835b9}
+.ma .questions details[open] svg{color:#ffdb7a}
+.ma .questions summary span{flex:1}
+.ma .questions details[open] summary:after{content:"−"}
+.ma .questions details p{padding:2px 12px 12px}
+.ma .tape[hidden]{display:none!important}
+.ma .tape{padding:20px;border-radius:24px;touch-action:pan-y}
+.ma .tape audio{display:none}
+.ma .listenRow,.ma .recordNav,.ma .chatHead{display:flex;align-items:center;gap:14px}
+.ma .listenRow{margin-top:16px}
+.ma .listenRow button,.ma .recordNav button{padding:0;flex:none;width:50px;height:50px;font-size:21px;background:#a52f55;border-radius:50%;color:white}
+.ma .recordNav{justify-content:center;font-size:14px}
+.ma .recordNav button{background:#ffffff20;border:1px solid #ffffff70;width:42px;height:42px}
+.ma .soundline{position:relative;flex:1;min-width:0;height:56px}
+.ma .bars{display:flex;align-items:center;gap:2px;height:100%}
+.ma .bars i{background:#e1bfbe;border-radius:4px;flex:1}
+.ma .bars i.heard{background:#aa2753}
+.ma .soundline input[type=range]{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%;padding:0;margin:0}
+.ma .soundline:focus-within{outline:2px solid #a52f55;outline-offset:4px}
+.ma .counter{text-align:left;font:600 13px monospace;margin:8px 0 0}
+.ma #contact .stack{background:#fffefb;border-radius:26px;box-shadow:0 20px 48px #39513f19;padding:20px!important;text-align:right;gap:14px}
+.ma #contact .chatHead{padding-bottom:12px;border-bottom:1px solid #e3eddf}
+.ma #contact .chatHead img{width:50px;height:50px;margin:0;border:none}
+.ma .chatHead small{margin-right:auto;color:#517858}
+.ma #contact .stack h2{font-size:21px!important}
+.ma #contact .stack p,.ma #contact output:not(:empty){border-radius:18px 2px 18px 18px;background:#e3f1e3;color:#264637;padding:12px 16px;max-width:92%;font-size:14px!important}
+.ma #contact output:not(:empty){margin:12px auto 0 0;border-radius:18px 18px 18px 2px;background:#fff3d9}
+.ma #contact form small{color:#6a6758}
+.ma #contact form label{margin:0}
+.ma #contact form input{border-color:#b8d1bf;background:#f9fcf8}
+.ma #contact button{width:100%}
+.ma #pay .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ma #pay .options button{position:relative;text-align:right;display:flex;flex-direction:column;gap:9px;padding:16px 12px;background:#faf7ff;border:2px solid #eae1f5;border-radius:18px;color:#552278;font-size:14px}
+.ma #pay .options [data-mode=parts]{background:#fffaeb;color:#74410b;border-color:#ffe5ae}
+.ma #pay .options [aria-pressed=true]{background:linear-gradient(135deg,#562281,#8337c2);color:white;border-color:#5a198e;box-shadow:0 7px 14px #45176e20}
+.ma #pay .options [data-mode=parts][aria-pressed=true]{background:linear-gradient(140deg,#ffe48b,#ffbe32);color:#452706;border-color:#db931d}
+.ma #pay .options button:after{content:'';position:absolute;top:12px;left:10px;border:1px solid currentColor;border-radius:50%;width:19px;line-height:19px;height:19px;text-align:center}
+.ma #pay .options [aria-pressed=true]:after{content:'✓'}
+.ma #pay .options small{color:inherit;font-size:12px;border-top:1px solid #9583a962;padding-top:7px}
+.ma #pay .options span{font-weight:500;font-size:13px}
+.ma #pay [hidden]{display:none!important}
+.ma #pay #coupon{display:flex;align-items:center;gap:8px;margin:16px 0}
+.ma #pay #coupon input{margin:0;min-width:0}
+.ma #pay #coupon button{flex:none;font-size:14px;padding:12px}
+.ma #pay #terms{margin:14px 0}
+.ma #pay .tile>div>button{width:100%}
+@media(max-width:759px){.ma #contact>div:first-child{display:none}.ma #contact .stack{padding:16px!important}.ma #pay .options button{padding:12px 8px;font-size:13px}.ma .bars{gap:1px}.ma .tape{padding:14px}}
+@media(prefers-reduced-motion:no-preference){.ma .sceneArt,.ma #contact output:not(:empty),.ma #pay #terms,.ma #pay #coupon{animation:risePanel .34s ease-out}.ma .tape:not([hidden]){animation:voiceSlide .36s ease-out}@keyframes voiceSlide{from{opacity:.25;transform:translateX(22px)}}}
+.ma .voices .stack>div:has(.tape[hidden]){display:none}
+.ma .questions summary::-webkit-details-marker{display:none}
+.ma .voices .listenRow button{font-family:Arial,sans-serif!important}
 </style></div><div class="section-one" id=""><div class="banner" id=""><div class="" id=""><img alt="" src="/mentor.webp"></div><div class="headline" id=""><div class="" id=""><h1>برای <em>زایمان طبیعی</em> آماده شو<br>از دوران بارداری شروع کن!</h1></div><div class="" id=""><p>یک مسیر اصولی برای مادرانی که قصد زایمان طبیعی دارن.</p></div><div class="" id=""><a class="button" href="#review">الان شروع می‌کنم  ←</a></div></div></div></div><div class="row reels" id=""><div class="triple" id=""><div class="story" id=""><div class="" id=""><img alt="" src="/hero.webp"></div><div class="" id=""><button data-note="ویدیوی این بخش پس از دریافت از مجموعه قرار می‌گیرد.">مزایای دوره ورزش</button></div></div><div class="story" id=""><div class="" id=""><img alt="" src="/labor.webp"></div><div class="" id=""><button data-note="ویدیوی این بخش پس از دریافت از مجموعه قرار می‌گیرد.">چرا ورزش در بارداری؟</button></div></div><div class="story" id=""><div class="" id=""><img alt="" src="/embrace.webp"></div><div class="" id=""><button data-note="ویدیوی این بخش پس از دریافت از مجموعه قرار می‌گیرد.">مادران قهرمان</button></div></div></div></div><div class="row benefits" id="benefits"><div class="stack" id=""><div class="" id=""><h2>اصلاً چرا ورزش در بارداری؟</h2></div><div class="pair" id=""><div class="tile" id=""><div class="" id=""><small>۰۱</small></div><div class="" id=""><h3>کمک به آمادگی برای زایمان راحت‌تر</h3></div></div><div class="tile" id=""><div class="" id=""><small>۰۲</small></div><div class="" id=""><h3>کاهش برخی ناراحتی‌های بارداری مثل کمردرد</h3></div></div><div class="tile" id=""><div class="" id=""><small>۰۳</small></div><div class="" id=""><h3>تقویت عضلات و بهبود انعطاف‌پذیری</h3></div></div><div class="tile" id=""><div class="" id=""><small>۰۴</small></div><div class="" id=""><h3>توجه به سلامت جسم و روان</h3></div></div></div><div class="" id=""><p>تجربه هر مادر متفاوته و ورزش، نوع یا سرعت زایمان رو تضمین نمی‌کنه.</p></div></div></div><div class="help" id=""><div class="row" id=""><div class="" id=""><h2>ما چطور کمکت می‌کنیم؟</h2></div><div class="pair" id=""><div class="" id=""><h3>✓  بدنی قوی‌تر و آماده‌تر</h3></div><div class="" id=""><h3>✓  تمرین در خانه متناسب با محدودیت‌های پزشکی</h3></div><div class="" id=""><h3>✓  آرامش بیشتر، استرس کمتر</h3></div><div class="" id=""><h3>✓  آمادگی بیشتر برای زایمان</h3></div></div><div class="triple strip" id=""><div class="moment" id=""><div class="" id=""><img alt="" src="/hero.webp"></div><div class="" id=""><h3>تمرین در خانه</h3></div></div><div class="moment" id=""><div class="" id=""><img alt="" src="/labor.webp"></div><div class="" id=""><h3>همراهی در اتاق زایمان</h3></div></div><div class="moment" id=""><div class="" id=""><img alt="" src="/embrace.webp"></div><div class="" id=""><h3>اولین آغوش</h3></div></div></div></div></div><div class="sea" id=""><div class="row double" id="review"><div class="stack" id=""><div class="" id=""><h2>آیا این دوره برای شرایط بارداری تو مناسبه؟</h2></div><div class="" id=""><p>این بررسی اولیه جای مشورت پزشکی رو نمی‌گیره. اگر خونریزی، درد غیرعادی یا علامت نگران‌کننده داری، ورزش نکن و فوراً با پزشک یا مرکز درمانی تماس بگیر. منتظر پاسخ فرم نمون.</p></div></div><div class="tile" id=""><div class="" id=""><form autocomplete="off" onsubmit="return false" method="dialog"><small>پیش‌نمایش فرم · اطلاعات واقعی وارد نکنید.</small><br><label>در حال حاضر چند هفته بارداری؟<input type="number" required min="1" max="45"></label><fieldset><legend>آیا پزشک یا مامای مراقبت‌کننده ورزش رو برات ممنوع یا محدود کرده؟</legend><label><input required type="radio" name="q0" value="بله"> بله</label><label><input required type="radio" name="q0" value="خیر"> خیر</label><label><input required type="radio" name="q0" value="مطمئن نیستم"> مطمئن نیستم</label></fieldset><fieldset><legend>آیا در حال حاضر لکه‌بینی، خونریزی، درد غیرعادی یا علامت نگران‌کننده داری؟</legend><label><input required type="radio" name="q1" value="بله"> بله</label><label><input required type="radio" name="q1" value="خیر"> خیر</label></fieldset><fieldset><legend>آیا سابقه یا مشکل بارداری داری که لازم باشه قبل از ورزش بررسی بشه؟</legend><label><input required type="radio" name="q2" value="بله"> بله</label><label><input required type="radio" name="q2" value="خیر"> خیر</label><label><input required type="radio" name="q2" value="مطمئن نیستم"> مطمئن نیستم</label></fieldset><label>نام و نام خانوادگی<input required></label><label style="width:100%">شماره موبایل<input type="tel" dir="ltr" placeholder="09xxxxxxxxx" required pattern="[0۰٠][9۹٩][0-9۰-۹٠-٩]{9}"></label><button type="button" data-demo>ثبت اطلاعات و درخواست بررسی اولیه</button><output aria-live="polite"></output></form></div></div></div></div><div class="voices" id=""><div class="row double" id=""><div class="" id=""><img alt="" src="/embrace.webp"></div><div class="stack" id=""><div class="" id=""><small>قهرمانان زایمان</small></div><div class="" id=""><h2>هر زایمان، یک داستان منحصربه‌فرده</h2></div><div class="" id=""><p>در این بخش، داستان مادرانی رو می‌شنوی که تجربه خودشون از مسیر زایمان رو با ما به اشتراک گذاشتن.</p></div><div class="" id=""><div class="tape"><b>تجربه روز زایمان</b><audio controls preload="none" aria-label="تجربه روز زایمان" src="https://moshaver-mamaei.com/wp-content/uploads/2024/04/Easy-delivery1.mp3"></audio></div></div><div class="" id=""><div class="tape"><b>احساس بعد از تمرین</b><audio controls preload="none" aria-label="احساس بعد از تمرین" src="https://moshaver-mamaei.com/wp-content/uploads/2024/04/Easy-delivery.mp3"></audio></div></div></div></div></div><div class="row questions" id=""><div class="" id=""><h2>قبل از ثبت‌نام ممکنه این سؤال‌ها رو داشته باشی</h2></div><div class="" id=""><details><summary>آیا این دوره برای تمام مادران باردار مناسبه؟</summary><p>خیر. شرایط بارداری مادران با هم متفاوته. مادرانی که بارداری پرخطر دارن یا محدودیت پزشکی برای فعالیت بدنی دارن، باید قبل از شروع تمرینات با پزشک یا مامای مراقبت‌کننده مشورت کنن.</p></details><details><summary>آیا برای شرکت در این دوره باید حتماً زایمان طبیعی داشته باشم؟</summary><p>این پکیج با هدف ورزش در بارداری و آمادگی جسمانی برای زایمان طبیعی طراحی شده و مخاطب اصلی اون مادرانی هستن که قصد زایمان طبیعی دارن.</p></details><details><summary>آیا برای انجام تمرینات به وسیله خاصی نیاز دارم؟</summary><p>بسته به نوع تمرینات ممکنه به وسایل ساده ورزشی نیاز داشته باشی. فهرست وسایل موردنیاز در توضیحات جلسات ارائه می‌شه.</p></details><details><summary>آیا می‌تونم تمرینات رو در خانه انجام بدم؟</summary><p>بله، آموزش‌ها به شکل ویدیویی آماده شدن تا بتونی در فضای مناسب خانه تمرینات رو مشاهده و اجرا کنی.</p></details><details><summary>اگر قبلاً ورزش نکرده باشم، می‌تونم از دوره استفاده کنم؟</summary><p>سابقه ورزشی به‌تنهایی تعیین‌کننده نیست. شرایط بارداری، وضعیت جسمانی و میزان آمادگی تو باید بررسی بشه تا مشخص بشه چه تمریناتی برات مناسبه.</p></details><details><summary>آیا ورزش‌های این دوره باعث زایمان طبیعی راحت‌تر می‌شن؟</summary><p>هیچ برنامه ورزشی نمی‌تونه زایمان طبیعی یا بدون درد رو تضمین کنه. هدف این دوره کمک به حفظ آمادگی جسمانی و شناخت بهتر بدن در دوران بارداریه.</p></details></div></div><div class="support" id=""><div class="row double" id="contact"><div class="" id=""><img alt="" src="/advisor.webp"></div><div class="stack" id=""><div class="" id=""><h2>هنوز برای شروع مطمئن نیستی؟</h2></div><div class="" id=""><p>شماره تماست رو وارد کن.</p></div><div class="" id=""><form autocomplete="off" onsubmit="return false" method="dialog"><small>پیش‌نمایش فرم · اطلاعات واقعی وارد نکنید.</small><br><label style="width:100%">شماره موبایل<input type="tel" dir="ltr" placeholder="09xxxxxxxxx" required pattern="[0۰٠][9۹٩][0-9۰-۹٠-٩]{9}"></label><button type="button" data-demo>درخواست مشاوره</button><output aria-live="polite"></output></form></div></div></div></div><div class="tint" id=""><div class="row double" id="pay"><div class="stack" id=""><div class="" id=""><h2>ثبت‌نام دوره</h2></div><div class="" id=""><p>برای خرید و دریافت کد دسترسی اسپات‌پلیر باید وارد حساب کاربری بشی یا ثبت‌نام کنی.</p></div></div><div class="tile" id=""><div class="" id=""><div class="options"><button data-mode="cash" aria-pressed="true">پرداخت نقدی</button><button data-mode="parts" aria-pressed="false">پرداخت اقساطی</button></div><div id="coupon"><input placeholder="کد تخفیف" aria-label="کد تخفیف"><button data-note="بررسی کد به اتصال ووکامرس نیاز دارد.">اعمال کد</button></div><p hidden id="terms">مبلغ پیش‌پرداخت و زمان‌بندی اقساط پس از تأیید مجموعه درج می‌شود.</p><button data-note="ورود و خرید در پیش‌نمایش غیرفعال است.">ورود یا ثبت‌نام و ادامه خرید</button></div></div></div></div><div class="" id=""><div class="dock"><a href="#review">بررسی شرایط</a><a href="#pay">خرید دوره  ←</a><a href="#contact">مشاوره</a></div></div><div class="" id=""><script>document.querySelectorAll('.ma').forEach(root=>{
 root.onclick=e=>{
 let b=e.target.closest('button');if(!b)return;
@@ -192,6 +246,7 @@ document.querySelectorAll('.ma #review form:not(.wizard)').forEach(f=>{
  stage.textContent='پیش‌نمایش تمام شد. هیچ اطلاعاتی ارسال یا ذخیره نشد.';
  [week,name,phone].forEach(e=>e.value='');fields.forEach(g=>g.querySelectorAll('input').forEach(e=>e.checked=false));
  }else stage.replaceChildren(pages[i]);
+ f.dataset.step=i;
  warn();
  if(focus){stage.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}
  }
@@ -332,9 +387,6 @@ document.querySelectorAll('.ma').forEach(root=>{
  document.addEventListener('visibilitychange',sync);
  reduced.addEventListener('change',()=>{paused=reduced.matches;sync()});
  new IntersectionObserver(([e])=>{seen=e.isIntersecting&&e.intersectionRatio>=.45;sync()},{threshold:[0,.45]}).observe(intro);
- root.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{
-  if(d.open)root.querySelectorAll('details[open]').forEach(o=>{if(o!==d)o.open=false});
- }));
 });
 
 document.querySelectorAll('.ma .reels').forEach(reels=>{
@@ -360,6 +412,110 @@ document.querySelectorAll('.ma .reels').forEach(reels=>{
  v.src='https://moshaver-mamaei.com/wp-content/uploads/'+urls[i]+'.mp4';
  v.play().catch(()=>{});
  };
+ });
+});
+
+document.querySelectorAll(".ma").forEach(root=>{
+ const peaks=[[7, 14, 66, 73, 50, 66, 63, 65, 71, 53, 70, 73, 65, 78, 68, 58, 85, 60, 19, 71, 73, 68, 83, 70, 73, 63, 78, 77, 59, 62, 77, 66, 75, 79, 86, 88, 70, 82, 81, 65, 68, 80, 95, 82, 72, 98, 54, 83, 76, 64, 72, 84, 57, 92, 59, 78, 69, 73, 84, 63, 64, 69, 13, 8], [19, 66, 94, 83, 91, 81, 90, 95, 87, 86, 88, 87, 81, 49, 92, 86, 90, 91, 79, 91, 89, 90, 82, 77, 89, 87, 63, 70, 64, 75, 95, 76, 92, 76, 93, 90, 93, 90, 77, 93, 98, 93, 90, 81, 82, 75, 88, 96, 82, 89, 87, 83, 82, 85, 80, 88, 85, 84, 75, 88, 88, 78, 70, 7]];
+ const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+ const art=[
+ '<rect x="37" y="17" width="56" height="48" rx="8" fill="white"/><path d="M37 32h56M50 12v11m30-11v11"/><path fill="#ffaf96" d="M65 57Q45 45 55 40q6-4 10 3 5-7 10-3 10 5-10 17Z"/>',
+ '<path fill="white" d="M65 10q10 9 26 10 0 37-26 48Q39 57 39 20q16-1 26-10Z"/><path d="M65 28v20M55 38h20" stroke="#ee876d" stroke-width="7"/>',
+ '<path fill="#fff" d="M65 67C13 33 50 1 65 26 80 1 117 33 65 67Z"/><path stroke="#e97b65" d="M29 42h24l6-12 8 23 6-14 5 3h21"/>',
+ '<path fill="#ffce79" d="M30 24h24l8 8h36v32H30Z"/><rect x="47" y="12" width="40" height="44" rx="4" fill="white"/><path d="M55 23h23m-23 8h18"/><path fill="#76c9bc" d="M30 64l8-25h65l-7 25Z"/>',
+ '<rect x="43" y="7" width="34" height="63" rx="7" fill="white"/><path d="M55 62h10"/><path fill="#ffcf81" d="M68 16h30q5 0 5 6v16q0 6-6 6H82l-11 9v-9q-10 0-10-6V22q0-6 7-6Z"/><path d="M73 30h1m7 0h1m7 0h1"/>',
+ '<rect x="38" y="13" width="50" height="56" rx="7" fill="white"/><rect x="51" y="8" width="24" height="11" rx="4" fill="#ffca73"/><path d="M47 30h30M47 40h21m-21 10h12"/><circle cx="84" cy="53" r="16" fill="#63b6a3"/><path stroke="white" d="m77 53 5 5 10-11"/>'
+ ];
+ const form=$('.wizard');
+ if(form){
+ const draw=()=>{
+ const i=Number(form.dataset.step);
+ form.querySelector('.sceneArt')?.remove();
+ if(art[i])form.querySelector('.stage').insertAdjacentHTML('beforebegin','<svg class="sceneArt" aria-hidden="true" viewBox="0 0 130 80" fill="none" stroke="#17695e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="65" cy="42" rx="57" ry="32" fill="#e1f5ef" stroke="none"/><path d="M18 25h10m-5-5v10m79 20h12m-6-6v12" stroke="#e9a440"/>'+art[i]+'</svg>');
+ };
+ draw();new MutationObserver(draw).observe(form,{attributes:true,attributeFilter:['data-step']});
+ }
+ const symbols=['M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6','M12 21S2 14 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-10 13-10 13Z','M2 10v4m3-7v10m3-8v6m8-6v6m3-8v10m3-7v4M8 12h8','M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7','M4 20C4 8 10 5 21 3c0 12-4 17-14 14M3 21l12-12','M2 12h5l3-8 4 16 3-8h5'];
+ const questions=all('.questions details');
+ questions.forEach((d,i)=>{
+ const head=d.querySelector('summary'),q=head.textContent;
+ head.innerHTML=svg(symbols[i])+'<span></span>';head.lastChild.textContent=q;
+ head.onclick=e=>{
+ e.preventDefault();
+ const opening=!d.open||d.dataset.closing==='1';
+ questions.forEach(item=>{
+ const expand=item===d&&opening;
+ if(!item.open&&!expand)return;
+ const height=item.offsetHeight;
+ item.anim?.cancel();item.dataset.closing=expand?'0':'1';
+ if(motion.matches||!item.animate){item.open=expand;return}
+ item.open=true;
+ const to=expand?item.offsetHeight:item.querySelector('summary').offsetHeight+24;
+ item.anim=item.animate([{height:height+'px'},{height:to+'px'}],{duration:310,easing:'ease-in-out'});
+ item.anim.onfinish=()=>{item.open=expand;item.dataset.closing='0'};
+ });
+ };
+ });
+ const stack=$('.voices .stack'),tapes=all('.tape');
+ if(tapes.length){
+ let track=0;
+ const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+ const nav=document.createElement('div');nav.className='recordNav';
+ nav.innerHTML='<button type="button" aria-label="روایت قبلی">→</button><span aria-live="polite"></span><button type="button" aria-label="روایت بعدی">←</button>';
+ stack.append(nav);
+ function select(n){
+ track=(n+tapes.length)%tapes.length;
+ tapes.forEach((el,i)=>{el.hidden=i!==track;if(el.hidden)el.querySelector('audio').pause()});
+ nav.querySelector('span').textContent='روایت '+(track+1).toLocaleString('fa')+' از '+tapes.length.toLocaleString('fa');
+ }
+ nav.firstChild.onclick=()=>select(track-1);nav.lastChild.onclick=()=>select(track+1);
+ tapes.forEach((el,i)=>{
+ const a=el.querySelector('audio');a.controls=false;a.preload='metadata';
+ el.insertAdjacentHTML('beforeend','<div class="listenRow"><button type="button" aria-label="پخش روایت">▶︎</button><div class="soundline" dir="ltr"><div class="bars" aria-hidden="true"></div><input type="range" aria-label="زمان پخش روایت" min="0" max="1000" value="0"></div></div><div class="counter" dir="ltr"></div><output></output>');
+ const btn=el.querySelector('button'),range=el.querySelector('input'),bars=el.querySelector('.bars'),counter=el.querySelector('.counter'),msg=el.querySelector('output');
+ bars.innerHTML=peaks[i].map(h=>'<i style="height:'+h+'%"></i>').join('');
+ let frame;
+ function paint(){
+ const duration=a.duration||0,p=duration?a.currentTime/duration:0;
+ range.value=p*1000;counter.textContent=clock(a.currentTime)+' / '+clock(duration);
+ range.setAttribute('aria-valuetext',counter.textContent);
+ const active=Math.floor(p*64);
+ Array.from(bars.children).forEach((bar,j)=>{
+ bar.classList.toggle('heard',j<=active);
+ bar.style.transform=!a.paused&&!motion.matches&&Math.abs(j-active)<3?'scaleY('+(1.25+.18*Math.sin(a.currentTime*18+j))+')':'';
+ });
+ }
+ function update(){
+ cancelAnimationFrame(frame);paint();
+ if(!a.paused&&!motion.matches)frame=requestAnimationFrame(update);
+ btn.textContent=a.paused?'▶︎':'Ⅱ';btn.setAttribute('aria-label',a.paused?'پخش روایت':'توقف روایت');
+ }
+ ['pause','play','ended','loadedmetadata','seeked'].forEach(event=>a.addEventListener(event,update));
+ a.ontimeupdate=()=>{if(!frame||motion.matches)paint()};
+ range.oninput=()=>{if(a.duration){a.currentTime=a.duration*range.value/1000;paint()}};
+ btn.onclick=async()=>{msg.textContent='';if(!a.paused)return a.pause();try{await a.play()}catch(e){if(e.name!=='AbortError')msg.textContent='صدا بارگذاری نشد. دوباره امتحان کن.'}};
+ let x;el.ontouchstart=e=>{x=e.target.closest('.soundline,button')?null:e.touches[0].clientX};
+ el.ontouchend=e=>{if(x!==null&&Math.abs(x-e.changedTouches[0].clientX)>45)select(track+Math.sign(e.changedTouches[0].clientX-x))};
+ update();
+ });
+ select(0);
+ }
+ const chat=$('#contact .stack'),phone=chat.querySelector('input');
+ chat.insertAdjacentHTML('afterbegin','<div class="chatHead"><img alt="" src="'+$('#contact img').src+'"><b>مشاور دوره</b><small>درخواست تماس</small></div>');
+ chat.querySelector('p').textContent='سلام! اگر برای شروع دوره سؤالی داری، شماره‌ات رو بفرست تا باهات تماس بگیریم.';
+ const send=chat.querySelector('button');
+ send.onclick=e=>{
+ e.stopPropagation();
+ if(!phone.reportValidity())return;
+ chat.querySelector('output').textContent='پیش‌نمایش درخواست تماس کامل شد. شماره‌ای ارسال یا ذخیره نشده.';
+ phone.value='';
+ };
+ const plans=all('#pay [data-mode]');
+ plans.forEach((b,i)=>{
+ const text=b.textContent;
+ b.innerHTML=svg(i?'M3 6h18v15H3ZM7 3v6m10-6v6M3 11h18M7 15h2m5 0h2M7 18h2':'M2 5h20v14H2ZM2 10h20M6 15h4')+'<b>'+text+'</b><span>'+(i?'پرداخت در چند مرحله':'تسویه در یک مرحله')+'</span><small>'+(i?'طبق برنامه اقساط':'امکان استفاده از کد تخفیف')+'</small>';
  });
 });
 </script></div></div></body></html>
